@@ -92,3 +92,19 @@ pre.kode code { background: none; padding: 0; }
 ul.huskeliste { padding-left: 22px; }
 ul.huskeliste li { margin: 6px 0; }
 @media (max-width: 600px) { h1 { font-size: 32px; } h2 { font-size: 25px; } body { font-size: 17px; } }
+
+.besked { min-height: 3.4em; font-size: 20px; background: #fff; border: 3px solid var(--blæk); border-radius: 18px; padding: 10px 16px; margin: 12px 0; }
+.tæller { color: var(--dæmpet); font-size: 15px; }
+.område { background: #fff; border: 3px solid var(--blæk); border-radius: 24px; padding: 10px; }
+svg.tegn { width: 100%; height: auto; display: block; }
+svg.tegn .kant { stroke: #2b2b3a; stroke-width: 4; fill: none; }
+svg.tegn .kant.vej { stroke: #ff7aa8; stroke-width: 8; }
+svg.tegn .vægt { font-size: 18px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #2b2b3a; font-family: inherit; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+svg.tegn circle { fill: #fff1bd; stroke: #2b2b3a; stroke-width: 4; transition: fill .3s; }
+svg.tegn .gul circle { fill: #ffd166; }
+svg.tegn .pink circle { fill: #ff7aa8; }
+svg.tegn .grøn circle { fill: #6bd88e; }
+svg.tegn .blå circle { fill: #4cc9f0; }
+svg.tegn .grå circle { fill: #e6e6ee; stroke: #b9b9c6; }
+svg.tegn text.nav { font-size: 24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #2b2b3a; font-family: inherit; }
+svg.tegn text.lille { font-size: 14px; font-weight: 700; text-anchor: middle; fill: #6b6b80; font-family: inherit; }

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Kryptering – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+<style>
+  .trin { font-size: 21px; padding: 14px 18px; line-height: 1.8; }
+  .trin .tal { display: inline-block; background: #fff1bd; border: 3px solid #2b2b3a; border-radius: 12px; padding: 0 12px; font-weight: 800; margin: 2px; }
+  .trin .tal.rød { background: #ff7aa8; }
+  .trin .tal.grøn { background: #6bd88e; }
+  .trin .tal.blå { background: #4cc9f0; }
+  .trin .linje { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 5 · Kryptering</span>
+  <h1>Kryptering: hemmelige beskeder 🔐</h1>
+  <p class="lead">Hvordan sender man en besked, som kun modtageren kan læse, selv om andre ser den undervejs?</p>
+
+  <div class="kort gul">
+    <h2>1. Problemet</h2>
+    <p>Du vil sende en besked til en ven via internettet. Alle på vejen kan i princippet læse den. Løsningen er at <b>kryptere</b> beskeden, altså gøre den til volapyk, som kun kan gøres læsbar igen med en <b>nøgle</b>.</p>
+  </div>
+
+  <h2>2. To slags kryptering</h2>
+  <div class="gitter">
+    <div class="kort blå" style="margin:0">
+      <h3>🔑 Symmetrisk (fx AES)</h3>
+      <p>Der er <b>én nøgle</b>, og den bruges både til at låse og til at låse op. Som en kasse med ét hængelås: begge har en kopi af samme nøgle.</p>
+      <ul class="huskeliste">
+        <li>Meget <b>hurtig</b>, også til store filer.</li>
+        <li>Problem: hvordan får vennen nøglen uden at andre ser den? Nøglen skal sendes sikkert først.</li>
+      </ul>
+    </div>
+    <div class="kort pink" style="margin:0">
+      <h3>🔐 Asymmetrisk (fx RSA)</h3>
+      <p>Der er <b>to nøgler</b>: en <b>offentlig</b> (public), som alle må have, og en <b>privat</b>, som kun ejeren har. Som en postkasse: alle kan putte breve ind (offentlig nøgle), men kun ejeren kan åbne den (privat nøgle).</p>
+      <ul class="huskeliste">
+        <li>Ingen hemmelig nøgle skal sendes. Løser problemet ovenfor.</li>
+        <li>Meget <b>langsommere</b>, og kan kun kryptere små datamængder.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="kort grøn">
+    <h3>Hybrid: det bedste fra begge (sådan gør internettet)</h3>
+    <p>Man bruger langsom RSA til kun at sende en lille hemmelig nøgle sikkert. Derefter bruger man hurtig AES med den nøgle til alt det store. Det er det, der sker bag hængelåsen i browseren (HTTPS).</p>
+  </div>
+
+  <h2>3. RSA trin for trin</h2>
+  <p>Her er RSA med små tal, så man kan se det. Rigtig RSA bruger tal med hundredvis af cifre.</p>
+  <div id="p-rsa"></div>
+
+  <div class="kort lilla">
+    <h2>4. Hvorfor er RSA sikker?</h2>
+    <p>Alle kender n (323) og e (5). For at finde den private nøgle d skal man bruge p og q, altså dele n op i to primtal. Med 17 · 19 er det let. Men når n er et tal med 600 cifre, kan ingen computer i dag finde p og q på rimelig tid. At gange to primtal er nemt. At gå den modsatte vej (<b>faktorisere</b>) er svært.</p>
+  </div>
+
+  <h2>5. Mine algoritmer og deres kompleksitet</h2>
+  <table class="tabel">
+    <thead><tr><th>Metode</th><th>Hvad gør den?</th><th>Tid</th><th>Alternativ</th></tr></thead>
+    <tbody>
+      <tr><td>erPrimtal</td><td>Prøver at dele n med tallene fra 2 op til √n</td><td>O(√n)</td><td>Miller-Rabin (hurtig sandsynlighedstest) til store tal</td></tr>
+      <tr><td>gcd</td><td>Euklids algoritme: find største fælles divisor ved at tage rest igen og igen</td><td>O(log n)</td><td>Prøve alle tal: langsom</td></tr>
+      <tr><td>modPotens</td><td>Regner a<sup>e</sup> mod n ved at kvadrere og gange (square-and-multiply)</td><td>O(log e)</td><td>Gange a med sig selv e gange: O(e), alt for langsom</td></tr>
+      <tr><td>modInvers</td><td>Finder d, så e · d ≡ 1 mod φ, ved at prøve ét tal ad gangen</td><td>O(φ)</td><td>Udvidet Euklid: O(log φ)</td></tr>
+    </tbody>
+  </table>
+  <p class="tip">Hvorfor modPotens? 42<sup>5</sup> er lille, men d er 173, og 264<sup>173</sup> er et tal med over 400 cifre. Vi tager derfor "mod n" undervejs, så tallene aldrig bliver store, og kvadrerer i stedet for at gange 173 gange.</p>
+
+  <h2>6. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Hvad er forskellen på symmetrisk og asymmetrisk kryptering?</summary><div class="svar">Symmetrisk bruger én nøgle til både at låse og låse op. Asymmetrisk bruger to: en offentlig til at kryptere og en privat til at dekryptere.</div></details>
+  <details class="spørgsmål"><summary>Fordele og ulemper ved hver?</summary><div class="svar">Symmetrisk (AES): hurtig, men nøglen skal udveksles sikkert. Asymmetrisk (RSA): ingen hemmelig nøgle at sende, men langsom og kun til små data.</div></details>
+  <details class="spørgsmål"><summary>Hvordan bruges de sammen (hybrid)?</summary><div class="svar">RSA sender en lille AES-nøgle sikkert. Derefter krypteres selve data hurtigt med AES.</div></details>
+  <details class="spørgsmål"><summary>Hvordan laver man RSA-nøgler?</summary><div class="svar">Vælg to primtal p og q. n = p · q. φ = (p−1)(q−1). Vælg e, så gcd(e, φ) = 1. Find d, så e · d giver rest 1 ved division med φ. Offentlig nøgle: (e, n). Privat: (d, n).</div></details>
+  <details class="spørgsmål"><summary>Hvordan krypterer og dekrypterer man?</summary><div class="svar">Kryptér: c = m<sup>e</sup> mod n. Dekryptér: m = c<sup>d</sup> mod n.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er RSA svær at bryde?</summary><div class="svar">For at finde d skal man kende p og q, altså faktorisere n. Det er meget svært for store tal, mens det er nemt at gange to primtal.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor skal e og φ være indbyrdes primiske (gcd = 1)?</summary><div class="svar">Kun så findes d, den modsatte "nøgle". Ellers er der ingen modinvers, og man kan ikke dekryptere.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor bruger I modPotens og ikke bare Math.pow?</summary><div class="svar">Tallene bliver enormt store og passer ikke i en int eller long. modPotens tager mod n undervejs og kvadrerer, så det er O(log e) i stedet for O(e).</div></details>
+  <details class="spørgsmål"><summary>Hvad er kompleksiteten af jeres modInvers, og hvad kunne være bedre?</summary><div class="svar">Den prøver et tal ad gangen: O(φ). Udvidet Euklid er O(log φ) og meget hurtigere.</div></details>
+  <details class="spørgsmål"><summary>Hvad er kompleksiteten af erPrimtal?</summary><div class="svar">O(√n), for man behøver kun prøve at dele op til kvadratroden af n.</div></details>
+  <details class="spørgsmål"><summary>Hvad kan RSA bruges til udover kryptering?</summary><div class="svar">Digitale signaturer: man "krypterer" med sin private nøgle, og alle kan tjekke med den offentlige, at det må være dig.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+<script src="/avanceret-programmering/lib.js"></script>
+<script>
+(function () {
+  function mp(b, e, m) { var r = 1n; b = b % m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+  var p = 17n, q = 19n, n = p * q, phi = (p - 1n) * (q - 1n), e = 5n, d = 0n;
+  for (var k = 1n; k < phi; k++) if (e * k % phi === 1n) { d = k; break; }
+  var msg = 42n, c = mp(msg, e, n), tilbage = mp(c, d, n);
+  function t(x, cls) { return '<span class="tal ' + (cls || "") + '">' + x + '</span>'; }
+  var trin = [
+    ["Vi vil lave nøgler og sende tallet 42 (tænk på det som en besked). Tryk på Næste skridt.", ""],
+    ["Trin 1: Vælg to primtal. p = " + t(p) + " og q = " + t(q) + ". Det er de hemmelige byggeklodser.", ""],
+    ["Trin 2: Gang dem. n = p · q = " + t(n) + ". n er offentlig.", ""],
+    ["Trin 3: φ = (p − 1) · (q − 1) = 16 · 18 = " + t(phi) + ". Kun den, der kender p og q, kan regne φ ud.", ""],
+    ["Trin 4: Vælg e med gcd(e, φ) = 1. Vi tager e = " + t(e, "blå") + ". (gcd(5, 288) = 1, de har ingen fælles faktor.) Den offentlige nøgle er (e, n) = (" + e + ", " + n + ").", ""],
+    ["Trin 5: Find d, så e · d giver rest 1 ved division med φ. Prøv d = 1, 2, 3 … til " + e + " · d mod " + phi + " = 1. Det er d = " + t(d, "rød") + ", for 5 · 173 = 865 = 3 · 288 + 1. Den private nøgle er (d, n) = (" + d + ", " + n + ").", ""],
+    ["Kryptér: c = m<sup>e</sup> mod n = 42<sup>5</sup> mod 323 = " + t(c, "grøn") + ". Det tal sendes ud på internettet. Alle kan se det, men ingen kan læse det.", ""],
+    ["Dekryptér: m = c<sup>d</sup> mod n = " + c + "<sup>173</sup> mod 323 = " + t(tilbage, "grøn") + ". Vi fik 42 tilbage! Kun den, der har d, kan gøre det.", ""],
+    ["Sådan regner modPotens: " + c + "<sup>173</sup> er alt for stort at udregne direkte. Så vi skriver 173 som sum af toerpotenser, kvadrerer gentagne gange, og tager mod 323 hver gang. Så bliver tallene aldrig større end 322 · 322.", ""]
+  ];
+  var st = trin.map(function (x) { return { m: x[0].replace(/<[^>]+>/g, ""), html: x[0] }; });
+  st = st.map(function (s) { return { m: "", html: s.html }; });
+  Stepper("p-rsa", st, function (o, s) { o.innerHTML = '<div class="trin">' + s.html + '</div>'; });
+})();
+</script>
+</body>
+</html>

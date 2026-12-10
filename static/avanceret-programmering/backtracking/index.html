@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Backtracking – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+<style>
+  .celle { fill: #fff; stroke: #2b2b3a; stroke-width: 3; }
+  .celle.mur { fill: #2b2b3a; }
+  .celle.sti { fill: #ffd166; }
+  .celle.nu { fill: #ff7aa8; }
+  .celle.blind { fill: #e6e6ee; }
+  .celle.mål { fill: #6bd88e; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 4 · Backtracking</span>
+  <h1>Backtracking: prøv, fortryd, prøv igen 🧩</h1>
+  <p class="lead">Rygsækken og labyrinten er to forskellige opgaver med den samme idé.</p>
+
+  <div class="kort gul">
+    <h2>1. Idéen</h2>
+    <p>Du står i en labyrint og kender ikke vejen. Du vælger en retning, og går så langt du kan. Støder du ind i en blindgyde, går du <b>et skridt tilbage</b> og prøver en anden retning. Det er backtracking.</p>
+    <p>Hver gang følger algoritmen tre trin: <b>vælg</b> (tag et skridt), <b>udforsk</b> (gå videre derfra, rekursivt), og <b>fortryd</b> (tag skridtet tilbage, hvis det ikke førte til noget). Fortryd-trinnet er det vigtigste. Uden det ville gamle forsøg blive siddende og spærre for de nye.</p>
+  </div>
+
+  <h2>2. Labyrinten</h2>
+  <p>Vi starter øverst til venstre og vil til nederste højre hjørne. Den gule streg er vejen lige nu. Grå felter er blindgyder, vi har fortrudt. Retningerne prøves i rækkefølgen ned, højre, op, venstre.</p>
+  <div id="p-lab"></div>
+  <div class="kort blå">
+    <h3>Rækkefølgen i koden (findVej)</h3>
+    <ol class="huskeliste">
+      <li>Er jeg uden for kortet? Så stop. (Tjek grænsen først, ellers får man en fejl, når man kigger på en plads, der ikke findes.)</li>
+      <li>Er der en mur? Stop.</li>
+      <li>Har jeg allerede været her på min vej? Stop, ellers går jeg i ring.</li>
+      <li>Sæt et mærke på feltet (vælg).</li>
+      <li>Er det målet? Så er vi færdige.</li>
+      <li>Prøv ned, højre, op, venstre (udforsk). Finder en af dem målet, så giv svaret videre.</li>
+      <li>Ellers: fjern mærket (fortryd) og gå tilbage.</li>
+    </ol>
+  </div>
+
+  <h2>3. Rygsækken 🎒</h2>
+  <p>Historien: du skal på tur og kan kun have 10 kg i rygsækken. Hver ting har en vægt og en værdi. Du vil have mest mulig værdi med, uden at overskride 10 kg.</p>
+  <table class="tabel">
+    <thead><tr><th>Ting</th><th>Vægt</th><th>Værdi</th><th>Værdi pr. kg</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>6 kg</td><td>30</td><td>5,0</td></tr>
+      <tr><td>B</td><td>5 kg</td><td>24</td><td>4,8</td></tr>
+      <tr><td>C</td><td>5 kg</td><td>24</td><td>4,8</td></tr>
+    </tbody>
+  </table>
+  <div class="kort pink">
+    <h3>Den grådige løsning tager fejl</h3>
+    <p>En grådig løsning tager det bedste valg lige nu: A har højest værdi pr. kg, så A kommer i rygsækken (30). Der er 4 kg tilbage, og hverken B eller C kan være i. Resultat: <b>30</b>. Men B og C sammen vejer 10 kg og giver <b>48</b>. Backtracking prøver alle muligheder og finder den bedste.</p>
+  </div>
+  <p>For hver ting vælger vi: <b>tag den med</b> eller <b>lad den ligge</b>. Det er to grene i et træ af valg. Når en ting gør rygsækken for tung, stopper vi den gren med det samme.</p>
+  <div id="p-ryg"></div>
+  <p>I mine egne tal i portfolioen gav den grådige løsning 37 kr, og backtracking gav 40 kr (med 37 rekursive kald).</p>
+
+  <div class="kort grøn">
+    <h2>4. Kompleksitet</h2>
+    <ul class="huskeliste">
+      <li><b>Rygsæk:</b> O(2ⁿ) i tid. For hver ting er der to valg, og n ting giver 2 gange 2 gange 2 ... altså 2ⁿ muligheder. Tilføj en ting, og tiden fordobles. Plads: O(n) til rekursionen.</li>
+      <li><b>Labyrint:</b> i værste fald prøver den alle veje, så den kan blive meget langsom. Med mærkning af besøgte felter: ca. O(felter), da hvert felt højst mærkes én gang pr. sti, men uden hukommelse mellem stier kan det blive eksponentielt.</li>
+    </ul>
+  </div>
+
+  <h2>5. Alternativer</h2>
+  <table class="tabel">
+    <thead><tr><th>Problem</th><th>Alternativ</th><th>Forskel</th></tr></thead>
+    <tbody>
+      <tr><td>Rygsæk</td><td>Dynamisk programmering</td><td>Gemmer delresultater i en tabel, så man ikke regner det samme to gange. Tid O(n · kapacitet).</td></tr>
+      <tr><td>Rygsæk</td><td>Grådig</td><td>Meget hurtig, men kan give et forkert svar (som i eksemplet).</td></tr>
+      <tr><td>Labyrint</td><td>BFS</td><td>Finder den <b>korteste</b> vej, mens backtracking blot finder en vej. Bruger mere hukommelse.</td></tr>
+      <tr><td>Labyrint</td><td>Dijkstra eller A*</td><td>Hvis felterne har forskellige priser.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Forklar backtracking for en ti-årig.</summary><div class="svar">Du prøver en vej. Går den i stå, går du tilbage og prøver en anden. Du fortsætter, til du finder målet eller har prøvet alt.</div></details>
+  <details class="spørgsmål"><summary>Hvad er de tre trin?</summary><div class="svar">Vælg, udforsk (rekursivt), fortryd.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor skal man fortryde (fjerne mærket)?</summary><div class="svar">Ellers ville et gammelt forsøg stadig se ud som en del af vejen og spærre for andre veje, der går over det felt.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor tjekker man grænsen før muren?</summary><div class="svar">Ligger feltet uden for kortet, findes det ikke, og man ville få en fejl (ArrayIndexOutOfBounds), hvis man kiggede efter en mur der.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor skal man tjekke, om man allerede har været på feltet?</summary><div class="svar">Ellers kan man gå frem og tilbage mellem de samme felter i al evighed.</div></details>
+  <details class="spørgsmål"><summary>Hvad er basistilfældet i labyrinten?</summary><div class="svar">At vi står på målfeltet. Det stopper rekursionen med svaret "fundet".</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er rygsækken O(2ⁿ)?</summary><div class="svar">For hver ting er der to valg (med eller uden). n ting giver 2 · 2 · … · 2 = 2ⁿ mulige kombinationer.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er grådig ikke altid rigtig?</summary><div class="svar">Den vælger det, der ser bedst ud lige nu, og kan ikke fortryde. I eksemplet tog den A (30) og kunne ikke få B og C (48) med.</div></details>
+  <details class="spørgsmål"><summary>Hvordan kan man gøre rygsækken hurtigere?</summary><div class="svar">Stop en gren, så snart rygsækken er for tung (beskæring). Eller brug dynamisk programmering og gem delresultater.</div></details>
+  <details class="spørgsmål"><summary>Hvad ville BFS give i labyrinten, som backtracking ikke giver?</summary><div class="svar">Den korteste vej. Backtracking finder den første vej, den støder på, og den behøver ikke være den korteste.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+<script src="/avanceret-programmering/lib.js"></script>
+<script>
+(function () {
+  var kort = ["..#..", ".#...", "...#.", ".#...", "...#."].map(function (r) { return r.split(""); });
+  // . fri, # mur
+  var N = 5;
+  function lavLab() {
+    var st = [], sti = {}, blind = {}, kald = 0;
+    function snap(r, c, m) { st.push({ sti: kopi(sti), blind: kopi(blind), nu: r + "," + c, m: m }); }
+    snap(0, 0, "Vi starter øverst til venstre. Mål: nederste højre hjørne. Mure er sorte.");
+    var dr = [1, 0, -1, 0], dc = [0, 1, 0, -1], navn = ["ned", "højre", "op", "venstre"];
+    function find(r, c) {
+      kald++;
+      if (r < 0 || c < 0 || r >= N || c >= N) return false;
+      if (kort[r][c] === "#") return false;
+      var key = r + "," + c;
+      if (sti[key]) return false;
+      sti[key] = true;
+      if (r === N - 1 && c === N - 1) { snap(r, c, "Målet! Vi er fremme."); return true; }
+      snap(r, c, "Vælg felt (" + r + "," + c + "). Mærker det som en del af vejen.");
+      for (var d = 0; d < 4; d++) {
+        var nr = r + dr[d], nc = c + dc[d];
+        var ud = nr < 0 || nc < 0 || nr >= N || nc >= N;
+        if (!ud && kort[nr][nc] !== "#" && !sti[nr + "," + nc]) snap(r, c, "Fra (" + r + "," + c + ") prøver vi " + navn[d] + ".");
+        if (find(nr, nc)) return true;
+      }
+      delete sti[key]; blind[key] = true;
+      snap(r, c, "Alle veje fra (" + r + "," + c + ") er prøvet uden held. Fortryd: fjern mærket og gå ét skridt tilbage. Blindgyde!");
+      return false;
+    }
+    var ok = find(0, 0);
+    st.push({ sti: kopi(sti), blind: kopi(blind), nu: "4,4", m: "Færdig. Vejen er fundet efter " + kald + " kald til findVej." });
+    return st;
+  }
+  function tegnLab(o, s) {
+    o.innerHTML = "";
+    var svg = sv("svg", { viewBox: "0 0 360 360", class: "tegn", style: "max-width:420px;margin:auto" }); o.appendChild(svg);
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var key = r + "," + c, cls = "celle";
+      if (kort[r][c] === "#") cls += " mur";
+      else if (s.nu === key) cls += " nu";
+      else if (s.sti[key]) cls += " sti";
+      else if (s.blind[key]) cls += " blind";
+      else if (r === N - 1 && c === N - 1) cls += " mål";
+      svg.appendChild(sv("rect", { x: 10 + c * 68, y: 10 + r * 68, width: 68, height: 68, class: cls, rx: 8 }));
+    }
+    svg.appendChild(sv("text", { x: 10 + 34, y: 10 + 40, class: "nav" }, "🚀"));
+    svg.appendChild(sv("text", { x: 10 + 4 * 68 + 34, y: 10 + 4 * 68 + 40, class: "nav" }, "🏁"));
+  }
+  Stepper("p-lab", lavLab(), tegnLab);
+
+  var ting = [{ n: "A", v: 30, w: 6 }, { n: "B", v: 24, w: 5 }, { n: "C", v: 24, w: 5 }], KAP = 10;
+  function lavRyg() {
+    var st = [], bedst = 0, bedstValg = "", kald = 0;
+    function snap(m, valg, vægt, værdi, dyb) { st.push({ valg: valg.slice(), vægt: vægt, værdi: værdi, m: m, bedst: bedst }); }
+    snap("Vi går gennem tingene A, B, C én ad gangen. For hver: tag med eller lad ligge. Kapacitet: " + KAP + " kg.", [], 0, 0);
+    function rek(i, valg, vægt, værdi) {
+      kald++;
+      if (i === ting.length) {
+        var tekst = "Alle ting er afgjort: " + (valg.length ? valg.join("+") : "ingenting") + ", vægt " + vægt + ", værdi " + værdi + ".";
+        if (værdi > bedst) { bedst = værdi; bedstValg = valg.join("+"); tekst += " Ny bedste løsning (" + bedst + ")!"; } else tekst += " Ikke bedre end " + bedst + ".";
+        snap(tekst, valg, vægt, værdi); return;
+      }
+      var t = ting[i];
+      if (vægt + t.w <= KAP) {
+        valg.push(t.n);
+        snap("Tag " + t.n + " med (vægt " + t.w + "). Rygsækken vejer nu " + (vægt + t.w) + ".", valg, vægt + t.w, værdi + t.v);
+        rek(i + 1, valg, vægt + t.w, værdi + t.v);
+        valg.pop();
+        snap("Fortryd: tag " + t.n + " op igen, og prøv uden den.", valg, vægt, værdi);
+      } else {
+        snap(t.n + " (vægt " + t.w + ") kan ikke være med, for " + vægt + " + " + t.w + " er mere end " + KAP + ". Gren stoppet.", valg, vægt, værdi);
+      }
+      rek(i + 1, valg, vægt, værdi);
+    }
+    rek(0, [], 0, 0);
+    snap("Færdig! Bedste løsning: " + bedstValg + " med værdi " + bedst + ". Grådig gav kun 30.", bedstValg.split("+"), 10, bedst);
+    return st;
+  }
+  function tegnRyg(o, s) {
+    o.innerHTML = "";
+    var d = document.createElement("div"); d.style.cssText = "text-align:center;font-size:22px;padding:14px";
+    var inde = ting.map(function (t) { return s.valg.indexOf(t.n) >= 0 ? "🎒 " + t.n + " (" + t.w + " kg, " + t.v + ")" : "⬜ " + t.n + " (" + t.w + " kg, " + t.v + ")"; }).join("<br>");
+    d.innerHTML = inde + "<br><br>Vægt: <b>" + s.vægt + " / " + KAP + " kg</b> · Værdi: <b>" + s.værdi + "</b> · Bedste hidtil: <b>" + s.bedst + "</b>";
+    o.appendChild(d);
+  }
+  Stepper("p-ryg", lavRyg(), tegnRyg);
+})();
+</script>
+</body>
+</html>

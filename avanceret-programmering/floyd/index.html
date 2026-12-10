@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Floyd: går vi i ring? – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+<style>
+  svg.scene { width: 100%; height: auto; background: #fff; border: 3px solid var(--blæk); border-radius: 24px; display: block; }
+  .rum circle { fill: #fff1bd; stroke: #2b2b3a; stroke-width: 4; transition: fill .3s; }
+  .rum.ring circle { fill: #ffe1ec; }
+  .rum.mødested circle { fill: #6bd88e; }
+  .rum text { font-size: 26px; font-weight: 800; text-anchor: middle; dominant-baseline: central; fill: #2b2b3a; font-family: inherit; }
+  .pil { stroke: #2b2b3a; stroke-width: 4; fill: none; marker-end: url(#spids); }
+  .figurer { font-size: 34px; transition: transform .45s ease-in-out; }
+  .intet rect { fill: #e6e6ee; stroke: #2b2b3a; stroke-width: 4; stroke-dasharray: 8 6; }
+  .intet text { font-size: 20px; text-anchor: middle; dominant-baseline: central; fill: #6b6b80; font-weight: 700; font-family: inherit; }
+  #besked { min-height: 3.4em; font-size: 20px; background: #fff; border: 3px solid var(--blæk); border-radius: 18px; padding: 10px 16px; margin: 12px 0; }
+  #log td, #log th { text-align: center; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 1 · Cyklusdetektion</span>
+  <h1>Floyd: går vi i ring? 🐢🐇</h1>
+  <p class="lead">Hvordan finder man ud af, om en kæde af ting løber i ring, uden at holde styr på alle de steder, man har været?</p>
+
+  <div class="kort gul">
+    <h2>1. Historien</h2>
+    <p>Du er på en rumstation med mange rum. Hvert rum har præcis én udgangsdør, og den fører til ét bestemt næste rum. Autopiloten skal flyve rundt fra rum til rum, men nogle gange er der en fejl i kortet: en dør fører tilbage til et rum, vi allerede har været i. Så kører autopiloten i ring for evigt.</p>
+    <p>Opgaven er at opdage fejlen. I kode er rummene en <b>hægtet liste</b>: hvert rum har et <code>næste</code>, der peger på et andet rum. Går man i ring, bliver man aldrig færdig.</p>
+  </div>
+
+  <div class="kort blå">
+    <h2>2. Floyds idé: en skildpadde og en hare</h2>
+    <p>Vi sender to rejsende af sted fra første rum.</p>
+    <ul class="huskeliste">
+      <li>🐢 Skildpadden går <b>ét</b> rum ad gangen.</li>
+      <li>🐇 Haren går <b>to</b> rum ad gangen.</li>
+    </ul>
+    <p>Hvis der er en ende på stationen, løber haren ud af den, og så ved vi, at der ikke er nogen ring. Hvis der er en ring, kommer haren ind i ringen først og løber rundt og rundt. Til sidst overhaler den skildpadden bagfra, og de står i samme rum. Det er beviset på en ring.</p>
+  </div>
+
+  <h2>3. Prøv selv</h2>
+  <p>Vælg en rumstation og tryk på knapperne. Gæt, hvad der sker, før du trykker.</p>
+  <div>
+    <button class="knap blå" id="valgRing">Station med ring</button>
+    <button class="knap pink" id="valgIntet">Station uden ring</button>
+  </div>
+  <svg class="scene" id="scene" viewBox="0 0 760 330" role="img" aria-label="Rumstation med rum og døre"></svg>
+  <div id="besked">Tryk på Næste skridt.</div>
+  <div>
+    <button class="knap" id="næste">Næste skridt</button>
+    <button class="knap grøn" id="fase2" disabled>Find ringens start</button>
+    <button class="knap pink" id="forfra">Start forfra</button>
+  </div>
+
+  <h3>Hvad skete der? (tabel)</h3>
+  <table class="tabel" id="log">
+    <thead><tr><th>Runde</th><th>🐢 står i</th><th>🐇 står i</th><th>Samme rum?</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="kort grøn">
+    <h2>4. Hvorfor mødes de altid, hvis der er en ring?</h2>
+    <p>Når begge er inde i ringen, går haren ét rum længere frem pr. runde end skildpadden. Afstanden mellem dem bliver altså <b>én mindre hver runde</b>. Den kan ikke springe over nul, for den skrumper kun med ét ad gangen. Derfor ender afstanden på præcis nul, og så står de i samme rum.</p>
+    <p>Havde haren gået tre rum ad gangen, kunne den hoppe forbi skildpadden uden at lande på den, og så skulle beviset være mere kompliceret. To og én er det enkleste valg.</p>
+  </div>
+
+  <div class="kort lilla">
+    <h2>5. Hvor starter ringen? (fase 2)</h2>
+    <p>Når de har mødt hinanden, ved vi kun, at der er en ring. Vi vil også gerne vide, hvor den begynder. Trikset:</p>
+    <ol class="huskeliste">
+      <li>Flyt skildpadden tilbage til det første rum. Haren bliver stående, hvor de mødtes.</li>
+      <li>Nu går <b>begge ét rum ad gangen</b>.</li>
+      <li>Der, hvor de mødes igen, er ringens første rum.</li>
+    </ol>
+    <p>Tryk på "Find ringens start" i tegningen og se det ske. Ringens længde finder du ved at lade én gå rundt, til den er tilbage, og tælle skridtene. "Halen" er de rum, der ligger før ringen. I tegningen er halen A og B, så den er 2 lang, og ringen er C, D og E, så den er 3 lang.</p>
+  </div>
+
+  <h2>6. Kompleksitet: hvor meget tid og plads?</h2>
+  <div class="fakta">
+    <div><b>O(n) tid</b>Floyd går højst nogle få gange rundt om de n rum.</div>
+    <div><b>O(1) plads</b>Floyd husker kun to pegepinde, lige meget hvor mange rum der er.</div>
+  </div>
+  <p class="tip">Sig det sådan: "Tiden vokser lige så hurtigt som antallet af rum, men pladsen er den samme for 10 rum og for 10 millioner rum."</p>
+
+  <h2>7. Alternativer (det spørger Lina om)</h2>
+  <table class="tabel">
+    <thead><tr><th></th><th>Floyd</th><th>HashSet</th></tr></thead>
+    <tbody>
+      <tr><td>Idé</td><td>To pegepinde, én hurtig og én langsom</td><td>Skriv hvert besøgt rum i en liste, og tjek om det er der i forvejen</td></tr>
+      <tr><td>Tid</td><td>O(n)</td><td>O(n)</td></tr>
+      <tr><td>Plads</td><td>O(1)</td><td>O(n), for den husker alle rum</td></tr>
+      <tr><td>Nem at forstå</td><td>Lidt tricky første gang</td><td>Meget enkel</td></tr>
+      <tr><td>Finder ringens start</td><td>Ja, med fase 2</td><td>Ja, det første rum der allerede er i sættet</td></tr>
+    </tbody>
+  </table>
+  <p>HashSet-metoden: hvert rum prøves lagt i sættet med <code>add()</code>. Hvis <code>add()</code> returnerer false, har vi været der før, og så er der en ring. Mine egne målinger med 1.000.000 rum: Floyd ca. 6 ms, HashSet ca. 137 ms og ca. 33 MB hukommelse til sættet. Floyd er altså hurtigere og sparer hukommelse, men HashSet er lettere at skrive og læse. Valget afhænger af, om pladsen betyder noget.</p>
+  <p>Floyd virker kun, fordi hvert rum har <b>én</b> udgang. Hvis rum kunne have to udgange, ville der være mange mulige veje, og så passer to pegepinde ikke længere. Så skal man bruge en graf-metode, fx dybde-først-søgning med en markering af besøgte rum.</p>
+
+  <h2>8. Koden</h2>
+  <p>Det her er en forenklet udgave. Din egen ligger i <code>floyd/src/Floyd.java</code> i portfolioen.</p>
+<pre class="kode"><code>public static boolean harRing(Rum start) {
+    Rum langsom = start;
+    Rum hurtig = start;
+    while (hurtig != null &amp;&amp; hurtig.getNæste() != null) {
+        langsom = langsom.getNæste();
+        hurtig = hurtig.getNæste().getNæste();
+        if (langsom == hurtig) {
+            return true;
+        }
+    }
+    return false;
+}</code></pre>
+  <div class="kort pink">
+    <h3>Tre regler jeg ikke må glemme</h3>
+    <ul class="huskeliste">
+      <li><b>Sammenlign efter flytning.</b> Begge starter i samme rum, så hvis jeg tjekker før jeg flytter, får jeg altid "ring".</li>
+      <li><b>Brug <code>==</code>, ikke navne.</b> Jeg vil vide, om det er det samme rum (samme objekt). To forskellige rum kan godt hedde det samme.</li>
+      <li><b>Løkkebetingelsen har to dele.</b> <code>hurtig != null</code> og <code>hurtig.getNæste() != null</code>. Ellers kan haren hoppe ud over enden og give en NullPointerException.</li>
+    </ul>
+  </div>
+
+  <h2>9. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+
+  <details class="spørgsmål"><summary>Hvilket problem løser Floyds algoritme?</summary><div class="svar">Den finder ud af, om en hægtet liste løber i ring, altså om man kan komme tilbage til et rum, man allerede har været i, ved at følge <code>næste</code>.</div></details>
+  <details class="spørgsmål"><summary>Forklar algoritmen for en ti-årig.</summary><div class="svar">To rejsende starter samme sted. Den ene går ét skridt, den anden to. Er der en ende, løber den hurtige ud af den. Er der en ring, indhenter den hurtige til sidst den langsomme, og så ved vi, at der er en ring.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er hurtig-pegepinden to skridt og ikke tre?</summary><div class="svar">Med to skridt mod ét lukker afstanden sig med præcis ét pr. runde, så de kan ikke springe over hinanden. Det gør beviset simpelt.</div></details>
+  <details class="spørgsmål"><summary>Hvad er kompleksiteten?</summary><div class="svar">O(n) i tid og O(1) i plads.</div></details>
+  <details class="spørgsmål"><summary>Hvad er alternativet, og hvad er forskellen?</summary><div class="svar">En HashSet, der husker besøgte rum. Den er også O(n) i tid, men O(n) i plads, fordi den gemmer alle rum. Den er nemmere at forstå, Floyd bruger mindre hukommelse.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor skal man sammenligne efter, at de er flyttet?</summary><div class="svar">De starter i samme rum. Sammenligner man først, er de lige, og man ville altid svare "ring", også når der ikke er en.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor <code>==</code> og ikke <code>equals</code> eller navnet?</summary><div class="svar">Vi spørger, om det er <b>det samme objekt</b>. <code>==</code> sammenligner objekters identitet. Navne eller <code>equals</code> kunne sige "ens" om to forskellige rum.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor skal løkken tjekke både hurtig og hurtig.getNæste()?</summary><div class="svar">Haren tager to skridt. Er første skridt null, ville andet skridt kaste en NullPointerException. Tjekker vi begge, stopper vi i tide og svarer "ingen ring".</div></details>
+  <details class="spørgsmål"><summary>Hvordan finder man ringens første rum?</summary><div class="svar">Sæt skildpadden tilbage til starten, lad haren blive ved mødestedet, og flyt begge ét skridt ad gangen. Der, hvor de mødes, begynder ringen.</div></details>
+  <details class="spørgsmål"><summary>Hvordan finder man ringens længde?</summary><div class="svar">Stå i ringen, gå rundt til du er tilbage, og tæl skridtene.</div></details>
+  <details class="spørgsmål"><summary>Hvornår duer Floyd ikke?</summary><div class="svar">Når hvert element kan pege på flere næste elementer, som i en graf. Floyd forudsætter én udgang pr. rum.</div></details>
+  <details class="spørgsmål"><summary>Mine målinger: hvad viste de, og hvad betyder det?</summary><div class="svar">Ved 1.000.000 rum tog Floyd ca. 6 ms og HashSet ca. 137 ms og ca. 33 MB. Det viser, at Floyd er hurtigere og bruger næsten ingen ekstra hukommelse, men begge vokser lineært i tid.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  var scener = {
+    ring: {
+      pos: { A: [70, 165], B: [200, 165], C: [330, 165], D: [480, 70], E: [480, 260] },
+      next: { A: "B", B: "C", C: "D", D: "E", E: "C" },
+      ring: ["C", "D", "E"],
+      start: "A"
+    },
+    intet: {
+      pos: { A: [50, 165], B: [160, 165], C: [270, 165], D: [380, 165], E: [490, 165], F: [600, 165] },
+      next: { A: "B", B: "C", C: "D", D: "E", E: "F", F: null },
+      ring: [],
+      start: "A"
+    }
+  };
+  var scene = document.getElementById("scene");
+  var besked = document.getElementById("besked");
+  var btnNæste = document.getElementById("næste");
+  var btnFase2 = document.getElementById("fase2");
+  var tbody = document.querySelector("#log tbody");
+  var s, langsom, hurtig, runde, fase, travl;
+  var skildpadde, hare;
+
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sæt(fig, rum, dx, dy) {
+    var p = s.pos[rum];
+    fig.style.transform = "translate(" + (p[0] + dx) + "px," + (p[1] + dy) + "px)";
+  }
+  function flyt(fig, rum, dx, dy) { sæt(fig, rum, dx, dy); }
+
+  function bygg(navn) {
+    s = scener[navn];
+    scene.innerHTML = "";
+    var defs = el("defs", {});
+    var m = el("marker", { id: "spids", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#2b2b3a" }));
+    defs.appendChild(m); scene.appendChild(defs);
+    var R = 32;
+    Object.keys(s.next).forEach(function (a) {
+      var b = s.next[a];
+      var p = s.pos[a];
+      if (b === null) {
+        var q = [p[0] + 105, p[1]];
+        var d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        var ux = (q[0] - p[0]) / d, uy = (q[1] - p[1]) / d;
+        scene.appendChild(el("line", { x1: p[0] + ux * R, y1: p[1] + uy * R, x2: q[0] - 38, y2: q[1], class: "pil" }));
+        var g = el("g", { class: "intet" });
+        g.appendChild(el("rect", { x: q[0] - 36, y: q[1] - 26, width: 62, height: 52, rx: 12 }));
+        var t = el("text", { x: q[0] - 5, y: q[1] }); t.textContent = "intet"; g.appendChild(t);
+        scene.appendChild(g);
+        return;
+      }
+      var r = s.pos[b];
+      var dd = Math.hypot(r[0] - p[0], r[1] - p[1]);
+      var vx = (r[0] - p[0]) / dd, vy = (r[1] - p[1]) / dd;
+      scene.appendChild(el("line", { x1: p[0] + vx * R, y1: p[1] + vy * R, x2: r[0] - vx * (R + 4), y2: r[1] - vy * (R + 4), class: "pil" }));
+    });
+    Object.keys(s.pos).forEach(function (n) {
+      var g = el("g", { class: "rum" + (s.ring.indexOf(n) >= 0 ? " ring" : ""), id: "rum" + n });
+      g.appendChild(el("circle", { cx: s.pos[n][0], cy: s.pos[n][1], r: R }));
+      var t = el("text", { x: s.pos[n][0], y: s.pos[n][1] }); t.textContent = n; g.appendChild(t);
+      scene.appendChild(g);
+    });
+    skildpadde = el("text", { class: "figurer", x: 0, y: 0, "text-anchor": "middle" }); skildpadde.textContent = "🐢";
+    hare = el("text", { class: "figurer", x: 0, y: 0, "text-anchor": "middle" }); hare.textContent = "🐇";
+    scene.appendChild(skildpadde); scene.appendChild(hare);
+    nulstil();
+  }
+
+  function nulstil() {
+    langsom = s.start; hurtig = s.start; runde = 0; fase = 1; travl = false;
+    tbody.innerHTML = "";
+    Object.keys(s.pos).forEach(function (n) { document.getElementById("rum" + n).classList.remove("mødested"); });
+    skildpadde.style.transition = "none"; hare.style.transition = "none";
+    sæt(skildpadde, langsom, -16, -42); sæt(hare, hurtig, 16, -42);
+    void skildpadde.getBoundingClientRect();
+    skildpadde.style.transition = ""; hare.style.transition = "";
+    besked.textContent = "🐢 og 🐇 står begge i rum " + s.start + ". Tryk på Næste skridt.";
+    btnNæste.disabled = false; btnFase2.disabled = true;
+  }
+
+  function række(cols) {
+    var tr = document.createElement("tr");
+    cols.forEach(function (c) { var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  }
+
+  function dxdy(f, samme) {
+    if (!samme) return f === "s" ? [-16, -42] : [16, -42];
+    return f === "s" ? [-18, -42] : [18, -42];
+  }
+  function placer() {
+    var samme = langsom === hurtig;
+    var a = dxdy("s", samme), b = dxdy("h", samme);
+    flyt(skildpadde, langsom, a[0], a[1]); flyt(hare, hurtig, b[0], b[1]);
+  }
+
+  async function næsteSkridt() {
+    if (travl) return;
+    travl = true; btnNæste.disabled = true; btnFase2.disabled = true;
+    if (fase === 1) {
+      if (hurtig === null || s.next[hurtig] === null) {
+        besked.textContent = "🐇 har ikke nogen dør at gå igennem. Ingen ring!";
+        travl = false; return;
+      }
+      runde++;
+      langsom = s.next[langsom];
+      flyt(skildpadde, langsom, -16, -42);
+      hurtig = s.next[hurtig];
+      flyt(hare, hurtig, 16, -42);
+      besked.textContent = "Runde " + runde + ": 🐢 går ét rum og 🐇 går første af to rum …";
+      await sleep(600);
+      if (s.next[hurtig] === null) {
+        hurtig = s.next[hurtig];
+        besked.textContent = "Runde " + runde + ": 🐇 har ikke nogen dør i sit rum og løber ud af stationen. Ingen ring!";
+        række([runde, langsom, "ude", "nej"]);
+        travl = false; return;
+      }
+      hurtig = s.next[hurtig];
+      placer();
+      await sleep(600);
+      var samme = langsom === hurtig;
+      række([runde, langsom, hurtig, samme ? "JA!" : "nej"]);
+      if (samme) {
+        document.getElementById("rum" + langsom).classList.add("mødested");
+        besked.textContent = "De står begge i rum " + langsom + " efter " + runde + " runder. Så er der en ring!";
+        fase = 2; btnFase2.disabled = false; btnNæste.disabled = true;
+      } else {
+        besked.textContent = "Runde " + runde + ": 🐢 i " + langsom + ", 🐇 i " + hurtig + ". Ikke samme rum, så vi går videre.";
+        btnNæste.disabled = false;
+      }
+    } else if (fase === 3) {
+      runde++;
+      langsom = s.next[langsom]; hurtig = s.next[hurtig];
+      placer();
+      await sleep(700);
+      række(["fase 2: " + runde, langsom, hurtig, langsom === hurtig ? "JA!" : "nej"]);
+      if (langsom === hurtig) {
+        document.getElementById("rum" + langsom).classList.add("mødested");
+        besked.textContent = "De mødes i " + langsom + ". Det er ringens første rum!";
+        fase = 4; btnNæste.disabled = true;
+      } else {
+        besked.textContent = "🐢 i " + langsom + ", 🐇 i " + hurtig + ". Begge går ét rum, vi fortsætter.";
+        btnNæste.disabled = false;
+      }
+    }
+    travl = false;
+  }
+
+  btnNæste.onclick = næsteSkridt;
+  btnFase2.onclick = function () {
+    if (fase !== 2) return;
+    fase = 3; runde = 0; btnFase2.disabled = true;
+    Object.keys(s.pos).forEach(function (n) { document.getElementById("rum" + n).classList.remove("mødested"); });
+    langsom = s.start;
+    placer();
+    besked.textContent = "🐢 er sat tilbage til " + s.start + ". 🐇 bliver stående. Nu går begge ét rum ad gangen. Tryk Næste skridt.";
+    btnNæste.disabled = false;
+  };
+  document.getElementById("forfra").onclick = function () { nulstil(); };
+  document.getElementById("valgRing").onclick = function () { bygg("ring"); };
+  document.getElementById("valgIntet").onclick = function () { bygg("intet"); };
+  bygg("ring");
+})();
+</script>
+</body>
+</html>

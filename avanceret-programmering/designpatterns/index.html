@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Design patterns – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 7 · Design patterns</span>
+  <h1>Design patterns 🧱</h1>
+  <p class="lead">Kendte løsninger på problemer, som programmører støder på igen og igen.</p>
+
+  <div class="kort gul">
+    <h2>1. Hvad er et design pattern?</h2>
+    <p>Et design pattern er en <b>opskrift</b> på en velkendt måde at løse et problem på i kode. Man opfinder ikke hjulet igen hver gang. Man bruger en løsning, som mange andre har brugt og kan genkende. Det er ikke færdig kode, men en idé om, hvordan klasserne taler sammen.</p>
+    <p>Opgaven fra Lina: <b>find mindst tre patterns i kode</b> (som findes, eller som <i>mangler</i>), og forklar dem. Til hvert pattern skal du kunne sige: <b>hvad er problemet, hvordan løser mønsteret det, og hvor ses det i koden?</b></p>
+  </div>
+
+  <h2>2. Patterns du skal kende</h2>
+  <div class="gitter">
+    <div class="kort blå" style="margin:0">
+      <h3>☝️ Singleton</h3>
+      <p><b>Problem:</b> der må kun findes én af noget, fx én forbindelse til databasen.</p>
+      <p><b>Løsning:</b> klassen holder selv styr på, at der kun laves én, og alle henter den samme.</p>
+      <p><b>Billede:</b> der er kun én rektor på skolen.</p>
+    </div>
+    <div class="kort pink" style="margin:0">
+      <h3>🏭 Factory</h3>
+      <p><b>Problem:</b> man vil lave objekter uden at skrive <code>new</code> overalt, fx forskellige slags spørgsmål.</p>
+      <p><b>Løsning:</b> en fabrik-metode laver det rigtige objekt ud fra en besked, fx "multiple choice".</p>
+      <p><b>Billede:</b> du bestiller en pizza, og køkkenet bestemmer, hvordan den laves.</p>
+    </div>
+    <div class="kort grøn" style="margin:0">
+      <h3>🔄 Strategy</h3>
+      <p><b>Problem:</b> samme opgave kan løses på flere måder, og man vil kunne skifte.</p>
+      <p><b>Løsning:</b> hver måde er en egen klasse bag samme interface, og man vælger én ved kørsel.</p>
+      <p><b>Billede:</b> gå, cykle eller tag bussen til skole: samme mål, forskellig strategi. Sorteringsalgoritmer er et godt eksempel.</p>
+    </div>
+    <div class="kort lilla" style="margin:0">
+      <h3>📣 Observer</h3>
+      <p><b>Problem:</b> når noget ændrer sig, skal flere andre have besked.</p>
+      <p><b>Løsning:</b> en "udgiver" har en liste af "lyttere" og kalder dem alle, når noget sker.</p>
+      <p><b>Billede:</b> du abonnerer på en YouTube-kanal og får besked, når der kommer en ny video.</p>
+    </div>
+    <div class="kort gul" style="margin:0">
+      <h3>🎁 Decorator</h3>
+      <p><b>Problem:</b> man vil tilføje ekstra egenskaber til et objekt uden at lave en ny klasse til hver kombination.</p>
+      <p><b>Løsning:</b> pak objektet ind i et nyt objekt, der tilføjer noget og ellers sender videre.</p>
+      <p><b>Billede:</b> en is, hvor man kan sætte drys, sauce og vafler på, i den rækkefølge man vil.</p>
+    </div>
+    <div class="kort blå" style="margin:0">
+      <h3>🧰 Builder</h3>
+      <p><b>Problem:</b> et objekt har mange valgfrie dele, og en konstruktør med ti parametre er uoverskuelig.</p>
+      <p><b>Løsning:</b> man bygger objektet trin for trin og siger til sidst "færdig".</p>
+      <p><b>Billede:</b> du samler en burger: bolle, bøf, ost, salat, så pakkes den.</p>
+    </div>
+    <div class="kort pink" style="margin:0">
+      <h3>🔌 Adapter</h3>
+      <p><b>Problem:</b> to ting passer ikke sammen, fordi deres grænseflader er forskellige.</p>
+      <p><b>Løsning:</b> en mellemstation oversætter fra den ene til den anden.</p>
+      <p><b>Billede:</b> en rejseadapter, så danske stik passer i en engelsk stikkontakt.</p>
+    </div>
+    <div class="kort grøn" style="margin:0">
+      <h3>🗂️ DAO / Repository</h3>
+      <p><b>Problem:</b> koden, der taler med databasen, er blandet sammen med resten.</p>
+      <p><b>Løsning:</b> en separat klasse tager sig kun af at gemme og hente, og resten af koden spørger den.</p>
+      <p><b>Billede:</b> en bibliotekar henter bøgerne, du går ikke selv ind i magasinet.</p>
+    </div>
+  </div>
+
+  <div class="kort pink">
+    <h2>3. Sådan spotter du dem i kode</h2>
+    <ul class="huskeliste">
+      <li><b>Singleton:</b> privat konstruktør og en statisk <code>getInstance()</code>.</li>
+      <li><b>Factory:</b> en metode, der returnerer forskellige klasser alt efter input (ofte med switch).</li>
+      <li><b>Strategy:</b> et interface med flere klasser, der implementerer det, og en klasse, der får en af dem ind udefra.</li>
+      <li><b>Observer:</b> en liste af lyttere og en metode, der kalder dem alle.</li>
+      <li><b>Builder:</b> kæder af metoder som <code>.navn("x").alder(3).build()</code>.</li>
+      <li><b>DAO:</b> en klasse med metoder som <code>find</code>, <code>gem</code>, <code>slet</code> og en database indeni.</li>
+    </ul>
+    <p>Mangler patterns også? Ja! Man kan også sige "her <i>burde</i> man bruge Strategy", fx hvis man har en lang <code>if / else</code> eller <code>switch</code>, der vælger mellem flere måder at gøre det samme på.</p>
+  </div>
+
+  <div class="kort blå">
+    <h3>Tip til fredagens opgave</h3>
+    <p>Kig i din egen JavaJolt-kode og i kurset (fx sorteringerne, RSA-spillet, labyrinten) efter: (1) noget, der kan være en Strategy (flere algoritmer til samme opgave), (2) noget, der ligner DAO/Repository (database-kode i egen klasse), og (3) noget, der kunne være en Factory eller Singleton. Hvis du ikke kan se et mønster, kan du forklare, hvor det <i>ville</i> hjælpe.</p>
+  </div>
+
+  <h2>4. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Hvad er et design pattern, og hvorfor bruger man dem?</summary><div class="svar">En kendt, gennemprøvet løsning på et tilbagevendende problem. Man sparer tid, får bedre struktur, og andre programmører kan genkende løsningen.</div></details>
+  <details class="spørgsmål"><summary>Forklar Singleton, og giv et eksempel.</summary><div class="svar">Kun én instans af klassen findes, og alle bruger den samme. Eksempel: en databaseforbindelse. Privat konstruktør og statisk <code>getInstance()</code>.</div></details>
+  <details class="spørgsmål"><summary>Forklar Strategy, og giv et eksempel fra faget.</summary><div class="svar">Flere udskiftelige måder at løse samme opgave bag et fælles interface. Eksempel: Bubble, Merge, Quick og Heap Sort som strategier til at sortere.</div></details>
+  <details class="spørgsmål"><summary>Forklar Factory.</summary><div class="svar">En metode eller klasse, der laver objekter, så resten af koden ikke skal vide, hvilken konkret klasse der bruges.</div></details>
+  <details class="spørgsmål"><summary>Forklar Observer.</summary><div class="svar">En udgiver har en liste af lyttere og giver dem alle besked, når noget ændrer sig.</div></details>
+  <details class="spørgsmål"><summary>Forklar DAO/Repository.</summary><div class="svar">En klasse, der kun tager sig af at gemme og hente data i databasen, så resten af programmet er adskilt fra databasekoden.</div></details>
+  <details class="spørgsmål"><summary>Find et sted, hvor du <i>mangler</i> et pattern, og forklar hvorfor det ville hjælpe.</summary><div class="svar">Fx en lang switch, der vælger mellem sorteringsmetoder: Strategy ville give en klasse pr. metode, så man kan tilføje nye uden at ændre den gamle kode.</div></details>
+  <details class="spørgsmål"><summary>Hvad er ulempen ved Singleton?</summary><div class="svar">Det er i praksis en global variabel: svært at teste og skaber skjulte afhængigheder mellem klasser.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+</body>
+</html>

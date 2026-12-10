@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Grafer og korteste vej – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 3 · Grafer</span>
+  <h1>Grafer og korteste vej 🗺️</h1>
+  <p class="lead">Sådan finder en computer den hurtigste vej, ligesom GPS i bilen.</p>
+
+  <div class="kort gul">
+    <h2>1. Hvad er en graf?</h2>
+    <p>En graf er et kort over <b>steder</b> og <b>veje</b> mellem dem. Stederne hedder <b>knuder</b> (nodes), og vejene hedder <b>kanter</b> (edges). Hvis hver vej har et tal, fx hvor mange minutter den tager, kalder man tallet <b>vægten</b>.</p>
+    <p>Problemet: hvad er den billigste vej fra start til mål? Billigst betyder mindst samlet vægt, ikke færrest veje.</p>
+  </div>
+
+  <h2>2. Dijkstras algoritme 🧭</h2>
+  <p>Historien: du står i A og vil til E. Du har en notesbog, hvor du skriver, hvor langt det højst er til hvert sted. I starten er alt "uendeligt" undtagen A, som er 0. Så gør du det her igen og igen:</p>
+  <ol class="huskeliste">
+    <li>Vælg det ikke-færdige sted med det <b>laveste tal</b> i notesbogen. Nu er du sikker på, at det tal er det endelige.</li>
+    <li>Kig på alle dets veje. Kan du komme til en nabo <b>billigere</b> via dette sted, så ret naboens tal.</li>
+    <li>Marker stedet som færdigt. Gentag, til målet er færdigt.</li>
+  </ol>
+  <div id="p-dijkstra"></div>
+  <p class="tip">Hvorfor virker det? Når du vælger det sted, der er tættest på, kan ingen anden omvej blive billigere, for alle andre veje starter allerede dyrere. Det virker derfor kun, når alle vægte er <b>ikke-negative</b>.</p>
+
+  <div class="kort blå">
+    <h2>3. Kompleksitet</h2>
+    <p>V er antal knuder, E er antal kanter.</p>
+    <ul class="huskeliste">
+      <li>Med en almindelig liste til at finde det laveste tal: <b>O(V²)</b>.</li>
+      <li>Med en <b>prioritetskø</b> (en heap, som i Heap Sort): <b>O((V + E) log V)</b>. Den er hurtigere, når der ikke er veje mellem alle steder.</li>
+      <li>Plads: O(V) til notesbogen (afstande og hvor vi kom fra).</li>
+    </ul>
+  </div>
+
+  <h2>4. Alternativer</h2>
+  <table class="tabel">
+    <thead><tr><th>Metode</th><th>Kort fortalt</th><th>Hvornår?</th></tr></thead>
+    <tbody>
+      <tr><td>BFS (bredde-først)</td><td>Udforsk lag for lag: først alle naboer, så naboernes naboer. Bruger en kø.</td><td>Alle veje er lige lange. Så giver BFS det færreste antal skridt. Tid O(V + E).</td></tr>
+      <tr><td>DFS (dybde-først)</td><td>Gå så langt du kan, og vend om, når du går i stå. Bruger en stak eller rekursion.</td><td>Er der en vej? Find alle forbundne steder. Giver ikke den korteste vej.</td></tr>
+      <tr><td>Dijkstra</td><td>Som BFS, men med vægte. Tager altid det billigste sted først.</td><td>Veje med forskellige vægte, ikke negative.</td></tr>
+      <tr><td>A*</td><td>Dijkstra med et godt bud (heuristik) på, hvor langt der er til målet, så den leder mod målet i stedet for i alle retninger.</td><td>Én start og ét mål, fx et kort. Heuristikken må aldrig overvurdere.</td></tr>
+      <tr><td>Bellman-Ford</td><td>Prøver alle veje gentagne gange.</td><td>Hvis der kan være negative vægte. Langsommere, O(V · E).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Hvad er en graf, en knude og en kant?</summary><div class="svar">En graf er steder og veje. Stederne er knuder, vejene er kanter. Har kanterne tal, er det vægte.</div></details>
+  <details class="spørgsmål"><summary>Forklar Dijkstra for en ti-årig.</summary><div class="svar">Hold en notesbog over, hvor langt der højst er til hvert sted. Tag altid det nærmeste sted, du ikke er færdig med. Se, om du kan nå dets naboer billigere end før, og ret tallet. Gentag, til du har nået målet.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor vælger Dijkstra altid det laveste tal?</summary><div class="svar">Fordi alle andre veje til det sted starter fra steder, der allerede har et højere tal. Så kan der ikke findes en billigere omvej, og tallet er endeligt.</div></details>
+  <details class="spørgsmål"><summary>Hvad er kompleksiteten for Dijkstra?</summary><div class="svar">O(V²) med en almindelig liste. O((V + E) log V) med en prioritetskø (heap).</div></details>
+  <details class="spørgsmål"><summary>Hvornår virker Dijkstra ikke?</summary><div class="svar">Hvis der er negative vægte. Så kan en omvej senere blive billigere, og antagelsen om, at tallet er endeligt, holder ikke. Brug Bellman-Ford.</div></details>
+  <details class="spørgsmål"><summary>Hvad er forskellen på BFS og Dijkstra?</summary><div class="svar">BFS tæller skridt og bruger en kø. Dijkstra tæller vægte og bruger en prioritetskø. BFS er Dijkstra, hvor alle veje vejer det samme.</div></details>
+  <details class="spørgsmål"><summary>Hvad er A*, og hvad er bedre end Dijkstra?</summary><div class="svar">A* er Dijkstra plus en heuristik, et bud på afstanden til målet. Den udforsker færre steder og går mere direkte mod målet. Heuristikken må aldrig være for høj, ellers kan den overse den korteste vej.</div></details>
+  <details class="spørgsmål"><summary>Hvad er forskellen på en stak og en kø, og hvilken bruger DFS/BFS?</summary><div class="svar">Stak: sidst ind, først ud (DFS). Kø: først ind, først ud (BFS).</div></details>
+  <details class="spørgsmål"><summary>Hvordan gemmer man en graf i kode?</summary><div class="svar">Typisk som en naboliste: for hvert sted en liste over dets naboer og vægte (plads O(V + E)). Alternativ er en nabomatrix, en tabel V gange V (plads O(V²)), hurtig at slå op i, men fylder meget.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+<script src="/avanceret-programmering/lib.js"></script>
+<script>
+(function () {
+  var pos = { A: [70, 150], B: [260, 60], C: [260, 240], D: [470, 100], E: [650, 200] };
+  var kanter = [["A", "B", 4], ["A", "C", 2], ["C", "B", 1], ["B", "D", 5], ["C", "D", 8], ["D", "E", 3], ["C", "E", 10]];
+  var INF = 1e9;
+  function lav() {
+    var navne = ["A", "B", "C", "D", "E"], d = {}, fra = {}, færdig = {}, st = [];
+    navne.forEach(function (n) { d[n] = INF; }); d.A = 0;
+    function snap(m, akt, vej) { st.push({ d: kopi(d), færdig: kopi(færdig), akt: akt || null, vej: vej || [], m: m }); }
+    snap("Notesbogen: A er 0, resten er uendeligt (∞). Vi vil fra A til E.");
+    for (var r = 0; r < 5; r++) {
+      var best = null;
+      navne.forEach(function (n) { if (!færdig[n] && d[n] < INF && (best === null || d[n] < d[best])) best = n; });
+      if (!best) break;
+      snap("Vi vælger det ikke-færdige sted med det laveste tal: " + best + " (" + d[best] + ").", best);
+      var ændr = [];
+      kanter.forEach(function (k) {
+        var a = null, b = null;
+        if (k[0] === best) { a = k[0]; b = k[1]; } else if (k[1] === best) { a = k[1]; b = k[0]; }
+        if (b && !færdig[b]) {
+          var ny = d[best] + k[2];
+          if (ny < d[b]) { ændr.push(b + ": " + (d[b] >= INF ? "∞" : d[b]) + " → " + ny); d[b] = ny; fra[b] = best; }
+        }
+      });
+      færdig[best] = true;
+      snap(best + " er færdig. " + (ændr.length ? "Billigere veje fundet: " + ændr.join(", ") + "." : "Ingen nabo blev billigere."), best);
+    }
+    var vej = [], c = "E"; while (c) { vej.unshift(c); c = fra[c]; }
+    var kv = []; for (var i = 0; i < vej.length - 1; i++) kv.push([vej[i], vej[i + 1]]);
+    snap("Færdig! Billigste vej: " + vej.join(" → ") + " med samlet pris " + d.E + ". (Direkte C → E koster 12, så omvejen er billigere.)", null, kv);
+    return st;
+  }
+  function tegn(o, s) {
+    o.innerHTML = "";
+    var svg = sv("svg", { viewBox: "0 0 720 300", class: "tegn" }); o.appendChild(svg);
+    kanter.forEach(function (k) {
+      var p = pos[k[0]], q = pos[k[1]];
+      var er = s.vej.some(function (v) { return (v[0] === k[0] && v[1] === k[1]) || (v[0] === k[1] && v[1] === k[0]); });
+      svg.appendChild(sv("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: "kant" + (er ? " vej" : "") }));
+    });
+    kanter.forEach(function (k) {
+      var p = pos[k[0]], q = pos[k[1]];
+      svg.appendChild(sv("text", { x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, class: "vægt" }, k[2]));
+    });
+    Object.keys(pos).forEach(function (n) {
+      var g = sv("g", { class: s.akt === n ? "gul" : (s.færdig[n] ? "grøn" : "") });
+      g.appendChild(sv("circle", { cx: pos[n][0], cy: pos[n][1], r: 32 }));
+      g.appendChild(sv("text", { x: pos[n][0], y: pos[n][1], class: "nav" }, n));
+      g.appendChild(sv("text", { x: pos[n][0], y: pos[n][1] + 52, class: "lille" }, "afstand: " + (s.d[n] >= INF ? "∞" : s.d[n])));
+      svg.appendChild(g);
+    });
+  }
+  Stepper("p-dijkstra", lav(), tegn);
+})();
+</script>
+</body>
+</html>

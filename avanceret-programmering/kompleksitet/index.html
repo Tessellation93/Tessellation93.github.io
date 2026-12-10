@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Kompleksitet og datastrukturer – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+<style>
+  .slider { width: 100%; max-width: 520px; accent-color: #ff7aa8; }
+  #tal td:first-child { font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 6 · Kompleksitet og datastrukturer</span>
+  <h1>Kompleksitet og datastrukturer 📦</h1>
+  <p class="lead">Hvor hurtigt vokser arbejdet, når der kommer mere at arbejde med, og hvilken kasse skal tingene ligge i?</p>
+
+  <div class="kort gul">
+    <h2>1. Hvad er kompleksitet?</h2>
+    <p>Kompleksitet svarer på spørgsmålet: <b>hvad sker der med tiden (og pladsen), når der kommer flere data?</b> Man måler ikke i sekunder, for det afhænger af computeren. Man tæller i stedet, <b>hvor mange skridt</b> algoritmen tager, når der er <b>n</b> ting.</p>
+    <p>Big-O ("O af n") er et groft billede af væksten. Man ser bort fra små tal og konstanter, for det er den store linje, der tæller, når n bliver stort.</p>
+  </div>
+
+  <h2>2. Se det selv</h2>
+  <p>Træk i skyderen og se, hvor mange skridt hver slags kræver.</p>
+  <input type="range" class="slider" id="sl" min="1" max="6" value="3">
+  <p>n = <b id="nv">1.000</b></p>
+  <table class="tabel" id="tal">
+    <thead><tr><th>Big-O</th><th>Skridt</th><th>Eksempel</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="kort blå">
+    <h2>3. Fem typer, du skal kende</h2>
+    <ul class="huskeliste">
+      <li><b>O(1)</b>, konstant: lige hurtigt uanset hvor mange. Fx at slå op i en liste på plads 7 (<code>liste[7]</code>).</li>
+      <li><b>O(log n)</b>, logaritmisk: man halverer arbejdet hver gang. Fx at slå et navn op i en ordbog ved at åbne i midten (binær søgning).</li>
+      <li><b>O(n)</b>, lineær: man ser på hvert element én gang. Fx at lede efter et navn i en uordnet liste.</li>
+      <li><b>O(n log n)</b>: de gode sorteringer (Merge, Heap, Quick i gennemsnit).</li>
+      <li><b>O(n²)</b>, kvadratisk: for hvert element ser man på alle de andre. Fx Bubble Sort.</li>
+    </ul>
+    <p>Der findes også <b>O(2ⁿ)</b>, eksponentiel (backtracking på rygsækken) som er næsten umulig for store n.</p>
+  </div>
+
+  <h2>4. Tid og plads</h2>
+  <p>Man spørger om to ting: hvor lang tid (<b>tidskompleksitet</b>) og hvor meget ekstra hukommelse (<b>pladskompleksitet</b>). Floyd og HashSet har samme tid, O(n), men Floyd har O(1) plads og HashSet O(n). Man bytter ofte det ene for det andet: mere hukommelse kan give mere fart.</p>
+  <p>Man skelner også mellem <b>bedste, gennemsnit og værste tilfælde</b>. Quick Sort er O(n log n) i gennemsnit, men O(n²) i værste tilfælde.</p>
+
+  <h2>5. Datastrukturer: hvilken kasse?</h2>
+  <table class="tabel">
+    <thead><tr><th>Struktur</th><th>Billede</th><th>Slå op</th><th>Indsæt</th><th>Søg</th></tr></thead>
+    <tbody>
+      <tr><td>Array / ArrayList</td><td>Række af skuffer med numre</td><td>O(1)</td><td>O(n) midt i, O(1) til sidst</td><td>O(n)</td></tr>
+      <tr><td>Hægtet liste (LinkedList)</td><td>Skattejagt: hvert sted peger på det næste</td><td>O(n)</td><td>O(1), hvis man står det rette sted</td><td>O(n)</td></tr>
+      <tr><td>Stak (Stack)</td><td>Tallerkener i en stabel: sidst ind, først ud</td><td>kun den øverste, O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>Kø (Queue)</td><td>Kø i supermarkedet: først ind, først ud</td><td>kun den forreste, O(1)</td><td>O(1)</td><td>O(n)</td></tr>
+      <tr><td>HashMap / HashSet</td><td>Skabe med mærkater: nøglen siger hvilken skuffe</td><td>O(1) i gennemsnit</td><td>O(1) i gennemsnit</td><td>O(1) i gennemsnit</td></tr>
+      <tr><td>Binært søgetræ</td><td>Forældre med to børn: mindre til venstre, større til højre</td><td>O(log n) hvis balanceret</td><td>O(log n)</td><td>O(log n)</td></tr>
+      <tr><td>Heap</td><td>Træ hvor forælderen altid er størst (eller mindst)</td><td>største er O(1)</td><td>O(log n)</td><td>O(n)</td></tr>
+    </tbody>
+  </table>
+  <div class="kort grøn">
+    <h3>Hvorfor er HashMap så hurtig?</h3>
+    <p>Den bruger en <b>hashfunktion</b>, som laver nøglen om til et skuffenummer. Man går direkte til skuffen i stedet for at lede. Rammer to nøgler den samme skuffe (en <b>kollision</b>), lægges de i en lille liste i skuffen. Er der mange kollisioner, bliver det langsommere.</p>
+  </div>
+  <div class="kort pink">
+    <h3>ArrayList eller LinkedList?</h3>
+    <p>Skal du ofte slå op på en plads: ArrayList. Skal du ofte sætte ind og tage ud forrest eller midt i, uden at skubbe alle andre: LinkedList. Men man får også brug for at gå hen til stedet, og i praksis er ArrayList ofte hurtigst.</p>
+  </div>
+
+  <h2>6. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Hvad betyder O(n)?</summary><div class="svar">At antal skridt vokser lige så hurtigt som antal elementer. Dobbelt så mange data giver dobbelt så lang tid.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor ignorerer man konstanter i Big-O?</summary><div class="svar">Fordi Big-O beskriver, hvordan væksten ser ud, når n bliver stor. Der betyder faktoren 2 eller 3 meget mindre end formen (n eller n²).</div></details>
+  <details class="spørgsmål"><summary>Hvad er forskellen på tid og plads?</summary><div class="svar">Tid er antal skridt. Plads er, hvor meget ekstra hukommelse algoritmen bruger.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er binær søgning O(log n)?</summary><div class="svar">Hver gang kigger man i midten og smider halvdelen væk. Man kan kun halvere log n gange, før der er ét element tilbage. Kræver sorteret data.</div></details>
+  <details class="spørgsmål"><summary>Hvad er forskellen på ArrayList og LinkedList?</summary><div class="svar">ArrayList ligger i et array: hurtigt opslag på plads (O(1)), langsom indsættelse midt i (O(n)). LinkedList er hægtet: hurtig indsættelse, hvis man står det rette sted, men opslag skal gå fra starten (O(n)).</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er opslag i HashMap O(1)?</summary><div class="svar">Hashfunktionen regner nøglen om til et skuffenummer, så man går direkte derhen. Kollisioner kan gøre det langsommere i værste tilfælde.</div></details>
+  <details class="spørgsmål"><summary>Hvad er forskellen på en stak og en kø?</summary><div class="svar">Stak: sidst ind, først ud. Kø: først ind, først ud.</div></details>
+  <details class="spørgsmål"><summary>Hvad er bedste, gennemsnit og værste tilfælde? Giv et eksempel.</summary><div class="svar">Det er hvor hurtigt algoritmen er i den heldigste, typiske og værste situation. Quick Sort: gennemsnit O(n log n), værste O(n²) på sorteret data med sidste pivot.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er Floyd bedre end HashSet i plads, men begge er O(n) i tid?</summary><div class="svar">Floyd husker kun to pegepinde, O(1) plads. HashSet gemmer alle besøgte rum, O(n) plads.</div></details>
+  <details class="spørgsmål"><summary>Hvad er O(2ⁿ), og hvornår ser man det?</summary><div class="svar">Tiden fordobles for hver ekstra ting. Det ses i backtracking, der prøver alle kombinationer, fx rygsækken.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+<script>
+(function () {
+  var rækker = [
+    ["O(1)", function () { return 1; }, "liste[7]"],
+    ["O(log n)", function (n) { return Math.ceil(Math.log2(n)); }, "binær søgning"],
+    ["O(n)", function (n) { return n; }, "lede i en uordnet liste"],
+    ["O(n log n)", function (n) { return Math.round(n * Math.log2(n)); }, "Merge Sort, Heap Sort"],
+    ["O(n²)", function (n) { return n * n; }, "Bubble Sort"]
+  ];
+  var tb = document.querySelector("#tal tbody"), sl = document.getElementById("sl"), nv = document.getElementById("nv");
+  function fmt(x) { return x.toLocaleString("da-DK"); }
+  function tegn() {
+    var n = Math.pow(10, +sl.value);
+    nv.textContent = fmt(n);
+    tb.innerHTML = "";
+    rækker.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [r[0], fmt(r[1](n)), r[2]].forEach(function (c) { var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+  sl.oninput = tegn; tegn();
+})();
+</script>
+</body>
+</html>

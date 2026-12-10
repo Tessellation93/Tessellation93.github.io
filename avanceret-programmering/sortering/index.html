@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Sortering – Avanceret Programmering</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/avanceret-programmering/style.css">
+<style>
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 230px; background: #fff; border: 3px solid var(--blæk); border-radius: 24px; padding: 14px 10px 10px; }
+  .stang { width: 58px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .stang .krop { width: 100%; border: 3px solid var(--blæk); border-radius: 12px 12px 0 0; background: #fff1bd; display: flex; align-items: flex-start; justify-content: center; font-weight: 800; font-size: 20px; padding-top: 4px; transition: height .4s, background .3s; }
+  .stang .nr { font-size: 13px; color: var(--dæmpet); margin-top: 4px; }
+  .stang.cmp .krop { background: var(--gul); }
+  .stang.swap .krop { background: var(--pink); }
+  .stang.pivot .krop { background: var(--lilla); color: #fff; }
+  .stang.done .krop { background: var(--grøn); }
+  .stang.range .krop { background: var(--blå); }
+  svg.træ { width: 100%; height: auto; background: #fff; border: 3px solid var(--blæk); border-radius: 24px; display: block; margin-bottom: 12px; }
+  svg.træ .kant { stroke: #2b2b3a; stroke-width: 3; }
+  svg.træ circle { fill: #fff1bd; stroke: #2b2b3a; stroke-width: 4; transition: fill .3s; }
+  svg.træ .cmp circle { fill: #ffd166; }
+  svg.træ .swap circle { fill: #ff7aa8; }
+  svg.træ .done circle { fill: #6bd88e; }
+  svg.træ .ude circle { fill: #e6e6ee; stroke: #b9b9c6; }
+  svg.træ text { font-size: 24px; font-weight: 800; text-anchor: middle; dominant-baseline: central; font-family: inherit; fill: #2b2b3a; }
+  svg.træ text.nr { font-size: 13px; font-weight: 600; fill: #6b6b80; }
+  .besked { min-height: 3.4em; font-size: 20px; background: #fff; border: 3px solid var(--blæk); border-radius: 18px; padding: 10px 16px; margin: 12px 0; }
+  .tæller { color: var(--dæmpet); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/avanceret-programmering/">← Alle emner</a><a href="/">tessellation.dk</a></div>
+<main>
+  <span class="mærke">Emne 2 · Sortering</span>
+  <h1>Sortering: ryd op i rækken 🃏</h1>
+  <p class="lead">Fire måder at få tal på rad og række, og hvorfor man vælger den ene frem for den anden.</p>
+
+  <div class="kort gul">
+    <h2>1. Problemet</h2>
+    <p>Du har en bunke kort med tal, og de ligger i tilfældig rækkefølge. Du vil have dem sorteret, så det mindste er til venstre og det største til højre. En computer kan kun sammenligne to tal ad gangen og bytte to kort, så alle metoder er forskellige måder at gøre det på.</p>
+    <p>Lina spørger altid: hvordan virker den, hvor hurtig er den (tid), hvor meget ekstra plads skal den bruge, og hvorfor valgte jeg den?</p>
+  </div>
+
+  <div class="kort blå">
+    <h2>2. Hvad betyder O(n²) og O(n log n)?</h2>
+    <p><b>n</b> er antal kort. <b>O(n²)</b> betyder, at når man dobler antal kort, tager det fire gange så lang tid. Det er langsomt, for hvert kort skal sammenlignes med næsten alle de andre.</p>
+    <p><b>O(n log n)</b> er meget hurtigere. Tricket er at <b>halvere</b>. Man kan kun halvere en række et lille antal gange, før der er ét kort tilbage (for 1.000.000 kort er det ca. 20 gange). Og hver gang man har halveret, skal man højst røre ved alle kort én gang. Så det bliver n kort gange ca. log n halveringer.</p>
+  </div>
+
+  <h2>3. Bubble Sort 🫧</h2>
+  <p>Historien: i en vandglas stiger de store bobler op til toppen. Man går fra venstre mod højre og sammenligner to naboer. Står den store først, bytter de. Så "bobler" det største tal op i enden. Det gentages, indtil alt står rigtigt.</p>
+  <div id="p-bubble"></div>
+  <ul class="huskeliste">
+    <li>Tid: O(n²). Plads: O(1), den bytter kun inde i listen.</li>
+    <li>Stabil: ja. Står to ens tal, bytter de aldrig.</li>
+    <li>Alternativ: alle de andre her. Bubble Sort bruges mest til at lære af, fordi den er nem.</li>
+  </ul>
+
+  <h2>4. Merge Sort 🧩</h2>
+  <p>Historien: du har en stor bunke kort og orker ikke at sortere dem. Så du deler den i to, og hver halvdel deler du igen, og igen, til der kun er <b>ét kort</b> i hver bunke. Ét kort er jo altid sorteret. Så <b>fletter</b> du bunkerne sammen to og to. Når man fletter to sorterede bunker, ser man kun på det øverste kort i hver og tager det mindste.</p>
+  <div id="p-merge"></div>
+  <ul class="huskeliste">
+    <li>Tid: O(n log n), altid. Det er det samme i bedste og værste tilfælde.</li>
+    <li>Plads: O(n), for fletningen skal bruge hjælpebunker.</li>
+    <li>Stabil: ja.</li>
+  </ul>
+
+  <h2>5. Quick Sort 🎯</h2>
+  <p>Historien: du vælger ét kort, <b>pivoten</b> (hos os altid det sidste). Alle mindre kort skal over til venstre for pivoten, alle større til højre. Derefter står pivoten på sin endelige plads. Så gør du det samme igen med den venstre og den højre bunke.</p>
+  <p>Vi bruger to pegepinde: <b>j</b> går gennem kortene, og <b>i</b> er den sidste plads i "de små"-bunken. Finder j et kort, der er mindre end pivoten, rykker i en plads frem, og kortene bytter. Til sidst bytter pivoten med pladsen lige efter i.</p>
+  <div id="p-quick"></div>
+  <div class="kort pink">
+    <h3>Når Quick Sort går galt</h3>
+    <p>Hvis listen allerede er sorteret og pivoten altid er det sidste (største) tal, bliver den ene bunke tom hver gang, og man ender med at tage kort for kort. Så bliver det <b>O(n²)</b> (worst case), og for store lister kan Java få en StackOverflowError, fordi der er for mange kald oven i hinanden. Løsning: vælg pivot smartere, fx <b>median af tre</b> (første, midterste, sidste), eller en tilfældig.</p>
+  </div>
+  <ul class="huskeliste">
+    <li>Tid: O(n log n) i gennemsnit, O(n²) i worst case.</li>
+    <li>Plads: O(log n) til kaldene i gennemsnit, ellers meget ekstra hukommelse.</li>
+    <li>Stabil: nej. Bytter af kort langt fra hinanden kan vende to ens kort om. Med A100, B100, C200 blev min rækkefølge B, A, C.</li>
+  </ul>
+
+  <h2>6. Heap Sort 🌳</h2>
+  <p>Historien: forestil dig en familie. Øverst er <b>forælderen</b> (roden), som har to <b>børn</b>, som hver har to børn. Reglen i en <b>max-heap</b> er: en forælder er altid større end sine børn. Så er det største tal altid øverst.</p>
+  <p>Træet gemmes i en almindelig liste. Barnet til plads k står på <code>2k+1</code> og <code>2k+2</code>. Forælderen til k står på <code>(k-1)/2</code>. Tegningen viser både træet og listen.</p>
+  <ol class="huskeliste">
+    <li><b>Byg heapen:</b> start fra de nederste forældre og lad dem "sive ned", hvis et barn er større. Man bytter altid med det <b>største</b> af de to børn.</li>
+    <li><b>Tag det største:</b> byt roden med den sidste plads. Det største står nu på sin endelige plads. Lad heapen blive én mindre.</li>
+    <li>Den nye rod er sikkert for lille, så lad den sive ned igen. Gentag.</li>
+  </ol>
+  <div id="p-heap"></div>
+  <ul class="huskeliste">
+    <li>Tid: O(n log n), altid (højden af træet er log n).</li>
+    <li>Plads: O(1), den arbejder inde i selve listen.</li>
+    <li>Stabil: nej.</li>
+  </ul>
+
+  <h2>7. Sammenligning</h2>
+  <table class="tabel">
+    <thead><tr><th></th><th>Tid (typisk)</th><th>Tid (worst)</th><th>Ekstra plads</th><th>Stabil?</th></tr></thead>
+    <tbody>
+      <tr><td>Bubble</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Ja</td></tr>
+      <tr><td>Merge</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Ja</td></tr>
+      <tr><td>Quick</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n)</td><td>Nej</td></tr>
+      <tr><td>Heap</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>Nej</td></tr>
+    </tbody>
+  </table>
+  <div class="kort grøn">
+    <h3>Hvad er "stabil"?</h3>
+    <p>En stabil sortering lader to ens kort blive stående i den rækkefølge, de havde. Det betyder noget, hvis man først sorterer på by og derefter på navn, og vil beholde den første sortering.</p>
+    <h3>Hvornår vælger man hvad?</h3>
+    <ul class="huskeliste">
+      <li>Garanteret hurtig og stabil og plads er ikke et problem: Merge Sort.</li>
+      <li>Garanteret hurtig og næsten ingen ekstra plads: Heap Sort.</li>
+      <li>Typisk hurtigst i praksis: Quick Sort, men pas på worst case.</li>
+      <li>Meget lille eller næsten sorteret liste og enkel kode: Bubble Sort.</li>
+    </ul>
+  </div>
+
+  <h2>8. Eksamensspørgsmål</h2>
+  <p>Svar højt, før du åbner.</p>
+  <details class="spørgsmål"><summary>Forklar Bubble Sort for en ti-årig.</summary><div class="svar">Sammenlign to naboer ad gangen. Står den store først, bytter de. Når man har været hele rækken igennem, er det største kommet til enden. Gentag, til alt står rigtigt.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er Bubble Sort O(n²)?</summary><div class="svar">Hver runde sammenligner næsten alle kort, og der skal næsten n runder til. n gange n bliver n².</div></details>
+  <details class="spørgsmål"><summary>Forklar Merge Sort.</summary><div class="svar">Del listen i halve, til hver bunke er ét kort. Flet derefter bunkerne to og to ved altid at tage det mindste forreste kort. Delt og flettet giver en sorteret liste.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er Merge Sort O(n log n)?</summary><div class="svar">Man kan halvere log n gange, og hvert niveau skal flette alle n kort én gang.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor har Merge Sort brug for O(n) ekstra plads?</summary><div class="svar">Når to bunker flettes, lægges resultatet i en hjælpeliste, som kan blive lige så stor som det hele.</div></details>
+  <details class="spørgsmål"><summary>Forklar Quick Sort med pivot, i og j.</summary><div class="svar">Pivot er det sidste kort. j går gennem kortene. Er kortet mindre end pivot, rykker i en plads frem, og de to bytter. Til sidst bytter pivot med pladsen i+1. Så står pivot på sin endelige plads, mindre til venstre og større til højre. Gentag på de to sider.</div></details>
+  <details class="spørgsmål"><summary>Hvornår er Quick Sort langsom, og hvorfor?</summary><div class="svar">Når listen allerede er sorteret og pivoten er det sidste kort. Så er den ene side altid tom, og det bliver O(n²). Det kan også give StackOverflowError ved store lister.</div></details>
+  <details class="spørgsmål"><summary>Hvordan kan man undgå worst case i Quick Sort?</summary><div class="svar">Vælg pivot bedre: median af tre (første, midterste, sidste) eller en tilfældig pivot.</div></details>
+  <details class="spørgsmål"><summary>Hvad er en max-heap?</summary><div class="svar">Et træ, hvor hver forælder er større end sine børn. Det største tal er altid i roden. Det gemmes i en liste: børn på 2k+1 og 2k+2, forælder på (k-1)/2.</div></details>
+  <details class="spørgsmål"><summary>I Heap Sort, hvorfor bytter man med det største barn?</summary><div class="svar">Så bliver den nye forælder garanteret større end begge børn. Bytter man med det mindste, er det største barn stadig større end sin nye forælder, og reglen er brudt.</div></details>
+  <details class="spørgsmål"><summary>Hvorfor er Heap Sort O(n log n) og O(1) i plads?</summary><div class="svar">Træets højde er log n, og hvert sive-ned koster højst det. Det gøres for n kort. Det hele foregår inde i listen, så der bruges ingen ekstra liste.</div></details>
+  <details class="spørgsmål"><summary>Hvad betyder stabil, og hvilke af de fire er det?</summary><div class="svar">Ens kort bevarer deres indbyrdes rækkefølge. Bubble og Merge er stabile. Quick og Heap er ikke.</div></details>
+  <details class="spørgsmål"><summary>Hvilken sortering vælger du, og hvorfor? (alternativer)</summary><div class="svar">Skal tiden være garanteret og pladsen er ligegyldig: Merge. Skal pladsen være minimal og tiden garanteret: Heap. Quick er ofte hurtigst i praksis, men har worst case O(n²). Bubble er kun til små lister eller undervisning.</div></details>
+
+  <p style="margin-top:40px"><a href="/avanceret-programmering/">← Tilbage til alle emner</a></p>
+</main>
+
+<script>
+(function () {
+  var NS = "http://www.w3.org/2000/svg";
+  function cp(o) { var r = {}; for (var k in o) r[k] = o[k]; return r; }
+  function swp(a, i, j) { var t = a[i]; a[i] = a[j]; a[j] = t; }
+
+  function bubble() {
+    var a = [4, 2, 5, 1, 3], n = a.length, st = [], done = {};
+    st.push({ a: a.slice(), c: {}, m: "Her er listen. Vi vil have det mindste til venstre." });
+    for (var p = 0; p < n - 1; p++) {
+      for (var j = 0; j < n - 1 - p; j++) {
+        var c = cp(done); c[j] = "cmp"; c[j + 1] = "cmp";
+        var bytte = a[j] > a[j + 1];
+        st.push({ a: a.slice(), c: c, m: "Sammenligner " + a[j] + " og " + a[j + 1] + ". " + (bytte ? a[j] + " er størst, så de bytter plads." : "De står rigtigt, så ingen bytte.") });
+        if (bytte) {
+          swp(a, j, j + 1);
+          var c2 = cp(done); c2[j] = "swap"; c2[j + 1] = "swap";
+          st.push({ a: a.slice(), c: c2, m: "Byttet. Nu står " + a[j + 1] + " længere til højre." });
+        }
+      }
+      done[n - 1 - p] = "done";
+      st.push({ a: a.slice(), c: cp(done), m: a[n - 1 - p] + " er boblet op til sin plads og er færdig." });
+    }
+    done[0] = "done";
+    st.push({ a: a.slice(), c: cp(done), m: "Færdig! Listen er sorteret." });
+    return st;
+  }
+
+  function mergeSort() {
+    var a = [5, 3, 8, 1, 9, 2], st = [];
+    st.push({ a: a.slice(), c: {}, m: "Vi deler listen i halve igen og igen, til der er ét kort i hver. Så fletter vi dem sammen. Hvert skridt herunder er én fletning." });
+    function ms(lo, hi) {
+      if (lo >= hi) return;
+      var mid = (lo + hi) >> 1;
+      ms(lo, mid); ms(mid + 1, hi);
+      var L = a.slice(lo, mid + 1), R = a.slice(mid + 1, hi + 1), res = [], i = 0, j = 0;
+      while (i < L.length && j < R.length) res.push(L[i] <= R[j] ? L[i++] : R[j++]);
+      while (i < L.length) res.push(L[i++]);
+      while (j < R.length) res.push(R[j++]);
+      var c = {};
+      for (var k = 0; k < res.length; k++) { a[lo + k] = res[k]; c[lo + k] = "range"; }
+      st.push({ a: a.slice(), c: c, m: "Flettede [" + L.join(", ") + "] og [" + R.join(", ") + "] til [" + res.join(", ") + "]. Man tager hele tiden det mindste forreste kort." });
+    }
+    ms(0, a.length - 1);
+    var d = {}; for (var q = 0; q < a.length; q++) d[q] = "done";
+    st.push({ a: a.slice(), c: d, m: "Færdig! Sidste fletning gav hele listen sorteret." });
+    return st;
+  }
+
+  function quick() {
+    var a = [6, 3, 8, 2, 7, 4], st = [], done = {};
+    st.push({ a: a.slice(), c: {}, m: "Her er listen. Pivot er altid det sidste kort." });
+    function qs(lo, hi) {
+      if (lo > hi) return;
+      if (lo === hi) {
+        done[lo] = "done";
+        st.push({ a: a.slice(), c: cp(done), m: a[lo] + " står alene, så den er på sin plads." });
+        return;
+      }
+      var pv = a[hi], i = lo - 1;
+      var c0 = cp(done); c0[hi] = "pivot";
+      st.push({ a: a.slice(), c: c0, m: "Ny runde på plads " + lo + " til " + hi + ". Pivot er " + pv + " (lilla). i starter lige før første plads." });
+      for (var j = lo; j < hi; j++) {
+        if (a[j] < pv) {
+          var jv = a[j];
+          i++;
+          swp(a, i, j);
+          var c1 = cp(done); c1[hi] = "pivot"; c1[i] = "swap"; c1[j] = "swap";
+          st.push({ a: a.slice(), c: c1, m: "j ser på " + jv + ". Er det mindre end pivot " + pv + "? Ja. i rykker til plads " + i + ", og tallene på plads " + i + " og " + j + " bytter (pink)." });
+        } else {
+          var c2 = cp(done); c2[hi] = "pivot"; c2[j] = "cmp";
+          st.push({ a: a.slice(), c: c2, m: "j ser på " + a[j] + ". Er det mindre end pivot " + pv + "? Nej, så det bliver, hvor det er, og i står stille." });
+        }
+      }
+      swp(a, i + 1, hi);
+      done[i + 1] = "done";
+      st.push({ a: a.slice(), c: cp(done), m: "Pivot " + pv + " bytter med pladsen efter i (plads " + (i + 1) + "). Nu står den på sin endelige plads. Mindre til venstre, større til højre." });
+      qs(lo, i); qs(i + 2, hi);
+    }
+    qs(0, a.length - 1);
+    st.push({ a: a.slice(), c: cp(done), m: "Færdig! Alle tal står på deres endelige plads." });
+    return st;
+  }
+
+  function heap() {
+    var a = [4, 10, 3, 5, 1, 8, 7], n = a.length, size = n, st = [], done = {};
+    function push(m, c) { st.push({ a: a.slice(), c: c || cp(done), m: m, size: size, tree: true }); }
+    push("Her er listen som et træ. Plads 0 er forælderen øverst, plads 1 og 2 er hendes børn, og så videre. Det er endnu ikke en heap.");
+    function sift(i, sz) {
+      while (true) {
+        var l = 2 * i + 1, r = 2 * i + 2, big = i;
+        if (l < sz && a[l] > a[big]) big = l;
+        if (r < sz && a[r] > a[big]) big = r;
+        if (big === i) {
+          var cc = cp(done); cc[i] = "cmp";
+          push(a[i] + " (plads " + i + ") er større end sine børn, så den står rigtigt.", cc);
+          break;
+        }
+        var c1 = cp(done); c1[i] = "cmp"; c1[big] = "cmp";
+        push(a[i] + " på plads " + i + " har et større barn: " + a[big] + ". Vi bytter med det største barn.", c1);
+        swp(a, i, big);
+        var c2 = cp(done); c2[i] = "swap"; c2[big] = "swap";
+        push("Byttet. " + a[big] + " er sivet ned til plads " + big + ".", c2);
+        i = big;
+      }
+    }
+    push("TRIN 1: Byg heapen. Vi starter ved den nederste forælder (plads " + (Math.floor(n / 2) - 1) + ") og går opad.");
+    for (var i = Math.floor(n / 2) - 1; i >= 0; i--) sift(i, n);
+    push("Heapen er bygget. Hver forælder er større end sine børn, og det største tal (" + a[0] + ") er øverst.");
+    for (var end = n - 1; end >= 1; end--) {
+      var cx = cp(done); cx[0] = "swap"; cx[end] = "swap";
+      swp(a, 0, end);
+      done[end] = "done"; size = end;
+      push("TRIN 2: Byt roden med den sidste plads. " + a[end] + " står nu på sin endelige plads (grøn). Heapen er én mindre.", cx);
+      if (size > 1) sift(0, size);
+    }
+    done[0] = "done";
+    push("Færdig! Listen er sorteret.");
+    return st;
+  }
+
+  var tpos = [[350, 45], [180, 135], [520, 135], [100, 225], [260, 225], [440, 225], [600, 225]];
+
+  function mount(id, gen, medTræ) {
+    var root = document.getElementById(id);
+    var steps = gen(), idx = 0;
+    var max = 0; steps[0].a.forEach(function (v) { if (v > max) max = v; });
+    var træ = null, svg = null;
+    if (medTræ) {
+      svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", "0 0 700 280"); svg.setAttribute("class", "træ");
+      root.appendChild(svg);
+    }
+    var bars = document.createElement("div"); bars.className = "bars"; root.appendChild(bars);
+    var msg = document.createElement("div"); msg.className = "besked"; root.appendChild(msg);
+    var knapper = document.createElement("div"); root.appendChild(knapper);
+    function knap(t, cls, f) { var b = document.createElement("button"); b.className = "knap " + cls; b.textContent = t; b.onclick = f; knapper.appendChild(b); return b; }
+    var bTil = knap("← Tilbage", "blå", function () { if (idx > 0) { idx--; tegn(); } });
+    var bNæ = knap("Næste skridt →", "", function () { if (idx < steps.length - 1) { idx++; tegn(); } });
+    knap("Forfra", "pink", function () { idx = 0; tegn(); });
+    var tæl = document.createElement("span"); tæl.className = "tæller"; knapper.appendChild(tæl);
+
+    function tegn() {
+      var s = steps[idx];
+      bars.innerHTML = "";
+      s.a.forEach(function (v, k) {
+        var d = document.createElement("div"); d.className = "stang " + (s.c[k] || "");
+        var kr = document.createElement("div"); kr.className = "krop"; kr.style.height = (30 + v / max * 150) + "px"; kr.textContent = v;
+        var nr = document.createElement("div"); nr.className = "nr"; nr.textContent = "plads " + k;
+        d.appendChild(kr); d.appendChild(nr); bars.appendChild(d);
+      });
+      if (svg) {
+        svg.innerHTML = "";
+        s.a.forEach(function (v, k) {
+          if (k === 0) return;
+          var p = tpos[(k - 1) >> 1], q = tpos[k];
+          var l = document.createElementNS(NS, "line");
+          l.setAttribute("x1", p[0]); l.setAttribute("y1", p[1]); l.setAttribute("x2", q[0]); l.setAttribute("y2", q[1]); l.setAttribute("class", "kant");
+          svg.appendChild(l);
+        });
+        s.a.forEach(function (v, k) {
+          var g = document.createElementNS(NS, "g");
+          var cls = s.c[k] || "";
+          if (k >= s.size && cls !== "done") cls = "ude";
+          g.setAttribute("class", cls);
+          var ci = document.createElementNS(NS, "circle");
+          ci.setAttribute("cx", tpos[k][0]); ci.setAttribute("cy", tpos[k][1]); ci.setAttribute("r", 30);
+          var t = document.createElementNS(NS, "text");
+          t.setAttribute("x", tpos[k][0]); t.setAttribute("y", tpos[k][1]); t.textContent = v;
+          var nr = document.createElementNS(NS, "text");
+          nr.setAttribute("x", tpos[k][0]); nr.setAttribute("y", tpos[k][1] + 46); nr.setAttribute("class", "nr"); nr.textContent = "plads " + k;
+          g.appendChild(ci); g.appendChild(t); g.appendChild(nr); svg.appendChild(g);
+        });
+      }
+      msg.textContent = s.m;
+      bTil.disabled = idx === 0; bNæ.disabled = idx === steps.length - 1;
+      tæl.textContent = " Skridt " + (idx + 1) + " af " + steps.length;
+    }
+    tegn();
+  }
+  mount("p-bubble", bubble, false);
+  mount("p-merge", mergeSort, false);
+  mount("p-quick", quick, false);
+  mount("p-heap", heap, true);
+})();
+</script>
+</body>
+</html>

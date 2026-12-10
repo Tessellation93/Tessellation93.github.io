@@ -12,3 +12,8 @@
   name = "Exam Portfolio"
   pageRef = "exam-portfolio"
   weight = 40
+
+[[main]]
+  name = "Avanceret Programmering"
+  url = "/avanceret-programmering/"
+  weight = 35

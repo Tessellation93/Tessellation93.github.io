@@ -1,0 +1,48 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><title>Kryptering (RSA)</title><style>body{font-family:Georgia,serif;max-width:900px;margin:30px auto;padding:0 16px;background:#fffdf5;color:#222;font-size:19px;line-height:1.5}
+h1{font-size:30px}h2{margin-top:40px;border-bottom:2px solid #333}pre{background:#f1ede0;padding:10px;font-size:15px;overflow:auto;border-left:5px solid #c9b458;margin:4px 0}
+.ex{margin:2px 0 22px 0;padding-left:10px}.l{font-size:14px;color:#777}nav a{margin-right:14px}.tal{background:#e9f4e4;padding:12px;border-radius:8px}</style><body><nav><a href="index.html">Overblik</a><a href="grafer.html">Grafer og korteste vej</a><a href="kompleksitet.html">Kompleksitet og datastrukturer</a><a href="sortering.html">Sortering</a><a href="backtracking.html">Backtracking og Cycle Detection</a><a href="kryptering.html">Kryptering (RSA)</a></nav><h1>🔐 Kryptering (RSA)</h1><p>Type: Krypteringsalgoritme</p><h2>De fem spørgsmål</h2><p><b>Hvad er det?</b><br>Kryptering gør en besked til volapyk, som kun kan læses med en nøgle. Symmetrisk (fx AES): én fælles nøgle. Asymmetrisk (RSA): en offentlig nøgle til at kryptere og en privat til at dekryptere.</p><p><b>Hvad bruges det til?</b><br>Sikkerhed: beskeder, betalinger og login på nettet. I praksis bruger man begge: RSA sender en lille AES-nøgle, og AES krypterer resten (hybrid).</p><p><b>Hvad har jeg brugt det til?</b><br>Jeg har skrevet RSA fra bunden i Java og bygget et lille spil, RSA Escape Room, hvor man gennem RSAs trin finder en adgangskode. Brugerfladen og serveren er lavet med AI-hjælp, og det står i README.</p><p><b>Hvorfor valgte jeg det?</b><br>RSA løser nøgleudvekslingen, som er symmetrisk krypterings svaghed: ingen hemmelig nøgle skal sendes. Sikkerheden ligger i, at det er nemt at gange to primtal, men svært at faktorisere produktet.</p><p><b>Hvad kunne jeg ellers have gjort?</b><br>AES (symmetrisk) er hurtigere, men kræver sikker nøgleudveksling. Miller-Rabin til primtal og udvidet Euklid til modinvers er hurtigere end mine. Til store tal bruger man BigInteger.</p><p><b>Kompleksitet</b><br>erPrimtal O(√n). gcd (Euklid) O(log n). modPotens (square-and-multiply) O(log e). modInvers (min brute force) O(φ), udvidet Euklid ville være O(log φ).</p><h2>Min intro på 30 sekunder</h2><p class="tal">Jeg har implementeret RSA fra bunden i Java og bygget et lille spil, RSA Escape Room. RSA er asymmetrisk kryptering: en offentlig nøgle til at kryptere og en privat til at dekryptere. Det adskiller sig fra symmetrisk kryptering som AES, hvor én nøgle både låser og låser op. AES er hurtig, men nøglen skal udveksles sikkert. RSA løser det, men er langsom, så i praksis bruger man begge: RSA sender en lille AES-nøgle, og AES krypterer resten. Jeg har selv skrevet fire algoritmer: erPrimtal i O(√n), gcd med Euklid i O(log n), modPotens med square-and-multiply i O(log e) og modInvers, som prøver ét tal ad gangen i O(φ). Sikkerheden ligger i, at det er nemt at gange to primtal, men svært at faktorisere produktet.</p><h2>Min kode, linje for linje</h2><h3>rsa/src/Rsa.java<br><small>RSA-algoritmerne</small></h3><span class="l">linje 6-9</span><pre>    public static boolean erPrimtal(long tal) {
+        if (tal &lt; 2) {
+            return false;
+        }</pre><div class="ex">Tjekker, om et tal er et primtal. Tal under 2 er ikke primtal.</div><span class="l">linje 10-14</span><pre>        for (long i = 2; i * i &lt;= tal; i++) {
+            if (tal % i == 0) {
+                return false;
+            }
+        }</pre><div class="ex">Prøver at dividere med 2, 3, 4 og så videre. i * i &lt;= tal betyder, at jeg stopper ved kvadratroden: er tallet delbart, er der en divisor under √n. Går det op, er det ikke et primtal. Det er O(√n).</div><span class="l">linje 15</span><pre>        return true;</pre><div class="ex">Ingen divisor fundet, så det er et primtal.</div><span class="l">linje 18-24</span><pre>    public static long gcd(long a, long b) {
+        while (b != 0) {
+            long rest = a % b;
+            a = b;
+            b = rest;
+        }
+        return a;</pre><div class="ex">Euklids algoritme for største fælles divisor: gcd(a, b) = gcd(b, a mod b), til resten er 0. O(log n), fordi tallene hurtigt bliver mindre. Bruges til at tjekke, at e og φ ikke har fælles divisor.</div><span class="l">linje 27-29</span><pre>    public static long modPotens(long base, long eksponent, long modulus) {
+        long resultat = 1;
+        base = base % modulus;</pre><div class="ex">Regner base^eksponent mod modulus. resultat starter ved 1, og basen tages mod modulus med det samme.</div><span class="l">linje 30-35</span><pre>        while (eksponent &gt; 0) {
+            if (eksponent % 2 == 1) {
+                resultat = (resultat * base) % modulus;
+            }
+            base = (base * base) % modulus;
+            eksponent = eksponent / 2;</pre><div class="ex">Square-and-multiply: er eksponenten ulige, ganges basen på resultatet. Basen kvadreres hver runde, og eksponenten halveres. Der tages mod modulus hele tiden, så tallene aldrig bliver store. Det er O(log e). At gange e gange ville være O(e).</div><span class="l">linje 37</span><pre>        return resultat;</pre><div class="ex">Resultatet.</div><span class="l">linje 40-47</span><pre>    public static long modInvers(long e, long phi) {
+        for (long d = 1; d &lt; phi; d++) {
+            if ((e * d) % phi == 1) {
+                return d;
+            }
+        }
+        return -1;
+    }</pre><div class="ex">Finder d, så (e · d) mod φ = 1. Jeg prøver d = 1, 2, 3 og så videre (brute force, O(φ)). Alternativ: udvidet Euklid, O(log φ).</div><span class="l">linje 57-59</span><pre>    public static boolean erGyldigE(long e, long phi) {
+        return e &gt; 1 &amp;&amp; e &lt; phi &amp;&amp; gcd(e, phi) == 1;
+    }</pre><div class="ex">e skal være større end 1, mindre end φ og have gcd 1 med φ, ellers findes d ikke.</div><span class="l">linje 71-73</span><pre>    public static long krypter(long besked, long e, long n) {
+        return modPotens(besked, e, n);
+    }</pre><div class="ex">Kryptér: c = m^e mod n. Det er modPotens med den offentlige nøgle.</div><span class="l">linje 75-77</span><pre>    public static long dekrypter(long kryptering, long d, long n) {
+        return modPotens(kryptering, d, n);
+    }</pre><div class="ex">Dekryptér: m = c^d mod n. Det er modPotens med den private nøgle. Samme algoritme, bare en anden eksponent.</div><span class="l">linje 79-85</span><pre>    public static List&lt;Long&gt; krypterTekst(String tekst, long e, long n) {
+        List&lt;Long&gt; resultat = new ArrayList&lt;&gt;();
+        for (char tegn : tekst.toCharArray()) {
+            resultat.add(krypter(tegn, e, n));
+        }
+        return resultat;
+    }</pre><div class="ex">Krypterer en tekst bogstav for bogstav (hvert tegns talværdi).</div><span class="l">linje 87-93</span><pre>    public static String dekrypterTekst(List&lt;Long&gt; krypteret, long d, long n) {
+        StringBuilder tekst = new StringBuilder();
+        for (long tal : krypteret) {
+            tekst.append((char) dekrypter(tal, d, n));
+        }
+        return tekst.toString();
+    }</pre><div class="ex">Dekrypterer tallene til bogstaver igen.</div></body></html>

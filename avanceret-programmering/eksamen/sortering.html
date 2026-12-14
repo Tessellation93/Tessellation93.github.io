@@ -1,0 +1,76 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><title>Sortering</title><style>body{font-family:Georgia,serif;max-width:900px;margin:30px auto;padding:0 16px;background:#fffdf5;color:#222;font-size:19px;line-height:1.5}
+h1{font-size:30px}h2{margin-top:40px;border-bottom:2px solid #333}pre{background:#f1ede0;padding:10px;font-size:15px;overflow:auto;border-left:5px solid #c9b458;margin:4px 0}
+.ex{margin:2px 0 22px 0;padding-left:10px}.l{font-size:14px;color:#777}nav a{margin-right:14px}.tal{background:#e9f4e4;padding:12px;border-radius:8px}</style><body><nav><a href="index.html">Overblik</a><a href="grafer.html">Grafer og korteste vej</a><a href="kompleksitet.html">Kompleksitet og datastrukturer</a><a href="sortering.html">Sortering</a><a href="backtracking.html">Backtracking og Cycle Detection</a><a href="kryptering.html">Kryptering (RSA)</a></nav><h1>🃏 Sortering</h1><p>Type: Sorteringsalgoritme</p><h2>De fem spørgsmål</h2><p><b>Hvad er det?</b><br>Fire måder at få en liste på rad og række: Bubble, Merge, Quick og Heap Sort. I min portfolio sorterer jeg steder efter afstand i meter.</p><p><b>Hvad bruges det til?</b><br>Databaser (ORDER BY), søgning (binær søgning kræver sorterede data), webshops, logs og dataanalyse.</p><p><b>Hvad har jeg brugt det til?</b><br>Jeg har implementeret alle fire og kørt dem på en tilfældig, en sorteret og en omvendt liste, og talt sammenligninger og ombytninger.</p><p><b>Hvorfor valgte jeg dem?</b><br>De er fire forskellige strategier: Bubble er enklest, Merge deler og fletter, Quick vælger en pivot, og Heap bruger et træ i selve listen. Så kan jeg sammenligne dem.</p><p><b>Hvad kunne jeg ellers have gjort?</b><br>Insertion Sort, eller hybride (Introsort, Timsort), som Java bruger. I praksis bruger man Javas egen sort.</p><p><b>Kompleksitet</b><br>Bubble O(n²) (O(n) med early exit på sorteret liste), stabil, O(1) plads. Merge O(n log n) altid, stabil, O(n) plads. Quick O(n log n) i gennemsnit, men O(n²) i worst case, ikke stabil. Heap O(n log n) altid, O(1) plads, ikke stabil.</p><h2>Min intro på 30 sekunder</h2><p class="tal">Jeg har implementeret fire sorteringer og kørt dem på en tilfældig, en sorteret og en omvendt liste. Bubble Sort er O(n²), men jeg stopper, når intet bliver byttet, så en sorteret liste er O(n). Merge Sort deler i halve og fletter, den er O(n log n) altid og stabil, men bruger O(n) ekstra plads. Quick Sort er O(n log n) i gennemsnit, men O(n²) i værste tilfælde: på en sorteret liste med sidste element som pivot tog det 499.500 sammenligninger ved 1.000 elementer, mod 9.520 med median af tre. Heap Sort er O(n log n) altid og bruger ingen ekstra plads, men er ikke stabil. Jeg vælger Merge, hvis tiden skal være garanteret og stabilitet betyder noget, og Heap, hvis tiden skal være garanteret og pladsen minimal.</p><h2>Min kode, linje for linje</h2><h3>sortering/src/BubbleSort.java<br><small>Bubble Sort</small></h3><span class="l">linje 9</span><pre>    static void sorter(List&lt;Sted&gt; steder) {</pre><div class="ex">Selve sorteringen. Den får listen af steder ind.</div><span class="l">linje 10</span><pre>        int n = steder.size();</pre><div class="ex">n er antal steder.</div><span class="l">linje 11</span><pre>        for (int i = 0; i &lt; n - 1; i++) {</pre><div class="ex">Ydre løkke: ét gennemløb pr. runde. Højst n - 1 runder.</div><span class="l">linje 12</span><pre>            boolean byttet = false;</pre><div class="ex">Husker, om jeg byttede noget i denne runde. Hvis ikke, er listen sorteret.</div><span class="l">linje 13</span><pre>            for (int j = 0; j &lt; n - i - 1; j++) {</pre><div class="ex">Indre løkke: går gennem naboparrene. De sidste i steder står allerede rigtigt, så de skal jeg ikke se på igen. To løkker i hinanden giver O(n²).</div><span class="l">linje 14</span><pre>                sammenligninger++;</pre><div class="ex">Tæller en sammenligning.</div><span class="l">linje 15</span><pre>                if (steder.get(j).getMeter() &gt; steder.get(j + 1).getMeter()) {</pre><div class="ex">Står den store før den lille? Jeg bruger &gt; og ikke &gt;=, så ens tal ikke byttes. Derfor er Bubble Sort stabil.</div><span class="l">linje 19-21</span><pre>                    Collections.swap(steder, j, j + 1);
+                    ombytninger++;
+                    byttet = true;</pre><div class="ex">Byt de to, tæl en ombytning, og husk at noget blev byttet.</div><span class="l">linje 32</span><pre>            if (!byttet) break;</pre><div class="ex">Early exit: blev intet byttet, er listen sorteret, og jeg stopper. Det giver O(n) på en allerede sorteret liste.</div><h3>sortering/src/MergeSort.java<br><small>Merge Sort</small></h3><span class="l">linje 13</span><pre>    static List&lt;Sted&gt; mergeSort(List&lt;Sted&gt; liste, int dybde) {</pre><div class="ex">Den rekursive del: del, sorter hver halvdel, flet.</div><span class="l">linje 15-17</span><pre>        if (liste.size() &lt;= 1) {
+            return liste;
+        }</pre><div class="ex">Basistilfælde: ét element (eller ingen) er altid sorteret, så jeg stopper rekursionen.</div><span class="l">linje 18-20</span><pre>        int midt = liste.size() / 2;
+        List&lt;Sted&gt; venstre = new ArrayList&lt;&gt;(liste.subList(0, midt));
+        List&lt;Sted&gt; højre = new ArrayList&lt;&gt;(liste.subList(midt, liste.size()));</pre><div class="ex">Del listen i to halvdele. Det er &quot;divide&quot; i Divide and Conquer.</div><span class="l">linje 25-26</span><pre>        venstre = mergeSort(venstre, dybde + 1);
+        højre = mergeSort(højre, dybde + 1);</pre><div class="ex">Sorter hver halvdel for sig ved at kalde mig selv. Venstre bliver færdig, før højre rører sig.</div><span class="l">linje 27</span><pre>        List&lt;Sted&gt; resultat = flet(venstre, højre);</pre><div class="ex">Når begge halvdele er sorterede, flettes de.</div><span class="l">linje 32</span><pre>        return resultat;</pre><div class="ex">Giv den sorterede liste tilbage.</div><span class="l">linje 35-38</span><pre>    static List&lt;Sted&gt; flet(List&lt;Sted&gt; venstre, List&lt;Sted&gt; højre) {
+        List&lt;Sted&gt; resultat = new ArrayList&lt;&gt;();
+        int l = 0;
+        int r = 0;</pre><div class="ex">Fletter to sorterede lister. l og r er pegepinde i hver liste, resultat er den nye liste. Her bruges ekstra plads, derfor O(n).</div><span class="l">linje 39-48</span><pre>        while (l &lt; venstre.size() &amp;&amp; r &lt; højre.size()) {
+            sammenligninger++;
+            if (venstre.get(l).getMeter() &lt;= højre.get(r).getMeter()) {
+                resultat.add(venstre.get(l));
+                l++;
+            } else {
+                resultat.add(højre.get(r));
+                r++;
+            }
+        }</pre><div class="ex">Så længe der er elementer i begge: sammenlign de forreste og tag det mindste. &lt;= (og ikke &lt;) gør, at ens tal beholder deres rækkefølge, så Merge Sort er stabil.</div><span class="l">linje 49-52</span><pre>        while (l &lt; venstre.size()) {
+            resultat.add(venstre.get(l));
+            l++;
+        }</pre><div class="ex">Er der rester i venstre, lægges de bagefter. De er allerede sorteret.</div><span class="l">linje 53-56</span><pre>        while (r &lt; højre.size()) {
+            resultat.add(højre.get(r));
+            r++;
+        }</pre><div class="ex">Samme for højre.</div><span class="l">linje 57</span><pre>        return resultat;</pre><div class="ex">Den flettede, sorterede liste.</div><h3>sortering/src/QuickSort.java<br><small>Quick Sort</small></h3><span class="l">linje 26</span><pre>    public void sorter(List&lt;Sted&gt; steder, int lav, int høj, int dybde) {</pre><div class="ex">Rekursiv. lav og høj er grænserne for det stykke af listen, jeg arbejder på.</div><span class="l">linje 27-29</span><pre>        if (lav &gt;= høj) {
+            return;
+        }</pre><div class="ex">Basistilfælde: 0 eller 1 element, intet at gøre.</div><span class="l">linje 35</span><pre>        int pivotPlads = partitioner(steder, lav, høj);</pre><div class="ex">Partitioner: efter den står pivoten på sin endelige plads, mindre til venstre og større til højre.</div><span class="l">linje 42-43</span><pre>        sorter(steder, lav, pivotPlads - 1, dybde + 1);
+        sorter(steder, pivotPlads + 1, høj, dybde + 1);</pre><div class="ex">Gentag på venstre og højre side af pivoten.</div><span class="l">linje 46</span><pre>    private int partitioner(List&lt;Sted&gt; steder, int lav, int høj) {</pre><div class="ex">Her sker det vigtigste.</div><span class="l">linje 47-50</span><pre>        if (medianAfTre) {
+            int midten = findMedian(steder, lav, høj);
+            byt(steder, midten, høj);
+        }</pre><div class="ex">Valgfrit: vælg en bedre pivot (median af tre). Det undgår worst case på sorteret data.</div><span class="l">linje 52-53</span><pre>        Sted pivot = steder.get(høj);
+        int i = lav - 1;</pre><div class="ex">Pivot er det sidste element. i starter ved lav - 1, fordi de &quot;små tals&quot; område er tomt i starten.</div><span class="l">linje 55-61</span><pre>        for (int j = lav; j &lt; høj; j++) {
+            sammenligninger++;
+            if (steder.get(j).getMeter() &lt; pivot.getMeter()) {
+                i++;
+                byt(steder, i, j);
+            }
+        }</pre><div class="ex">j går gennem listen. Er elementet mindre end pivot, rykker i en frem, og elementerne på plads i og j bytter. Så bliver de små tal samlet forrest.</div><span class="l">linje 63-64</span><pre>        byt(steder, i + 1, høj);
+        return i + 1;</pre><div class="ex">Sæt pivoten lige efter de små tal. Nu står den på sin endelige plads, og jeg giver pladsen tilbage.</div><span class="l">linje 67-71</span><pre>    private int findMedian(List&lt;Sted&gt; steder, int lav, int høj) {
+        int midten = lav + (høj - lav) / 2;
+        int x = steder.get(lav).getMeter();
+        int y = steder.get(midten).getMeter();
+        int z = steder.get(høj).getMeter();</pre><div class="ex">Median af tre: finder midten og kigger på første, midterste og sidste element.</div><span class="l">linje 74-80</span><pre>        if ((x &lt;= y &amp;&amp; y &lt;= z) || (z &lt;= y &amp;&amp; y &lt;= x)) {
+            return midten;
+        }
+        if ((y &lt;= x &amp;&amp; x &lt;= z) || (z &lt;= x &amp;&amp; x &lt;= y)) {
+            return lav;
+        }
+        return høj;</pre><div class="ex">Returnerer pladsen med det midterste tal af de tre.</div><span class="l">linje 83-87</span><pre>    private void byt(List&lt;Sted&gt; steder, int a, int b) {
+        if (a != b) {
+            Collections.swap(steder, a, b);
+            ombytninger++;
+        }</pre><div class="ex">Byt to elementer og tæl en ombytning.</div><h3>sortering/src/HeapSort.java<br><small>Heap Sort</small></h3><span class="l">linje 24</span><pre>    public void sorter(List&lt;Sted&gt; steder) {</pre><div class="ex">Heap Sort har to trin: byg en heap, og tag så det største ud ad gangen.</div><span class="l">linje 25</span><pre>        int antal = steder.size();</pre><div class="ex">Antal steder.</div><span class="l">linje 27-29</span><pre>        for (int i = antal / 2 - 1; i &gt;= 0; i--) {
+            synk(steder, i, antal);
+        }</pre><div class="ex">Trin 1: byg en max-heap (forælder større end sine børn). Jeg starter ved den nederste forælder og går opad, for bladene har ingen børn og er allerede heaps.</div><span class="l">linje 36-38</span><pre>        for (int slut = antal - 1; slut &gt; 0; slut--) {
+            byt(steder, 0, slut);
+            synk(steder, 0, slut);</pre><div class="ex">Trin 2: toppen er det største. Byt den med den sidste plads, så står den rigtigt. Heapen bliver én mindre, og den nye top synker ned.</div><span class="l">linje 48</span><pre>    private void synk(List&lt;Sted&gt; steder, int forælder, int heapStørrelse) {</pre><div class="ex">Lader en forælder synke ned, til den er større end begge børn. Højst log n skridt (træets højde).</div><span class="l">linje 49-52</span><pre>        while (true) {
+            int venstre = 2 * forælder + 1;
+            int højre = 2 * forælder + 2;
+            int størst = forælder;</pre><div class="ex">Børn til plads k står på 2k+1 og 2k+2. størst starter som forælderen selv.</div><span class="l">linje 54-59</span><pre>            if (venstre &lt; heapStørrelse) {
+                sammenligninger++;
+                if (steder.get(venstre).getMeter() &gt; steder.get(størst).getMeter()) {
+                    størst = venstre;
+                }
+            }</pre><div class="ex">Er venstre barn større end den største hidtil? Så er det den største.</div><span class="l">linje 60-65</span><pre>            if (højre &lt; heapStørrelse) {
+                sammenligninger++;
+                if (steder.get(højre).getMeter() &gt; steder.get(størst).getMeter()) {
+                    størst = højre;
+                }
+            }</pre><div class="ex">Samme for højre barn.</div><span class="l">linje 67-69</span><pre>            if (størst == forælder) {
+                return;
+            }</pre><div class="ex">Er forælderen størst, står den rigtigt, og jeg er færdig.</div><span class="l">linje 71-72</span><pre>            byt(steder, forælder, størst);
+            forælder = størst;</pre><div class="ex">Byt med det største barn, så den nye forælder er større end begge børn, og fortsæt længere ned.</div></body></html>

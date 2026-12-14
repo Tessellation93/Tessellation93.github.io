@@ -1,0 +1,107 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><title>Backtracking og Cycle Detection</title><style>body{font-family:Georgia,serif;max-width:900px;margin:30px auto;padding:0 16px;background:#fffdf5;color:#222;font-size:19px;line-height:1.5}
+h1{font-size:30px}h2{margin-top:40px;border-bottom:2px solid #333}pre{background:#f1ede0;padding:10px;font-size:15px;overflow:auto;border-left:5px solid #c9b458;margin:4px 0}
+.ex{margin:2px 0 22px 0;padding-left:10px}.l{font-size:14px;color:#777}nav a{margin-right:14px}.tal{background:#e9f4e4;padding:12px;border-radius:8px}</style><body><nav><a href="index.html">Overblik</a><a href="grafer.html">Grafer og korteste vej</a><a href="kompleksitet.html">Kompleksitet og datastrukturer</a><a href="sortering.html">Sortering</a><a href="backtracking.html">Backtracking og Cycle Detection</a><a href="kryptering.html">Kryptering (RSA)</a></nav><h1>🧩 Backtracking og Cycle Detection</h1><p>Type: Backtracking (og Floyds cycle detection)</p><h2>De fem spørgsmål</h2><p><b>Hvad er det?</b><br>Backtracking: prøv én mulighed, se om den virker, og hvis ikke, gå tilbage og prøv en anden. Tre trin: vælg, udforsk (rekursivt) og fortryd. Cycle detection: find ud af, om en liste løber i ring, med Floyds skildpadde og hare.</p><p><b>Hvad bruges det til?</b><br>Backtracking: skemaer, skak, sudoku, labyrinter og alt med kombinationer. Cycle detection: afhængigheder, der ikke må gå i ring.</p><p><b>Hvad har jeg brugt det til?</b><br>Rygsæk og labyrint med backtracking, og Floyd på en rute af rum, som er en hægtet liste.</p><p><b>Hvorfor valgte jeg det?</b><br>Rygsækken, fordi en grådig løsning tager det bedste lige nu og ikke kan fortryde. Grådig gav 37 kr, backtracking fandt 40 kr. Floyd, fordi den bruger O(1) plads.</p><p><b>Hvad kunne jeg ellers have gjort?</b><br>Rygsæk: dynamisk programmering. Labyrint: BFS finder den korteste vej, backtracking finder bare en vej. Cycle detection: en HashSet, som også er O(n) i tid, men O(n) i plads.</p><p><b>Kompleksitet</b><br>Rygsæk O(2ⁿ), fordi hver genstand har to valg (med eller uden). Floyd O(n) tid og O(1) plads. HashSet O(n) tid og O(n) plads. I mine målinger med en million rum: Floyd ca. 6,6 ms, HashSet ca. 125 ms og ca. 33 MB.</p><h2>Min intro på 30 sekunder</h2><p class="tal">Backtracking prøver en vej, og hvis den går i stå, går man et skridt tilbage og prøver en anden. Det er tre trin: vælg, udforsk rekursivt og fortryd. Jeg har brugt det på en rygsæk og en labyrint. Til rygsækken valgte jeg det, fordi en grådig løsning tager det bedste lige nu og ikke kan fortryde. Grådig gav 37 kr, men backtracking fandt 40 kr med 37 kald. Prisen er O(2ⁿ), fordi hver genstand har to valg. Alternativet er dynamisk programmering. I labyrinten prøver jeg ned, højre, op og venstre og fortryder i blindgyder. Den finder en vej, men ikke nødvendigvis den korteste, det ville BFS finde. Til cycle detection har jeg brugt Floyd: en langsom pegepind, der tager ét skridt, og en hurtig, der tager to. Mødes de, er der en ring. Det er O(n) i tid og O(1) i plads. Alternativet er en HashSet, som også er O(n) i tid, men O(n) i plads.</p><h2>Min kode, linje for linje</h2><h3>backtracking/src/Rygsaek.java<br><small>Rygsæk med backtracking</small></h3><span class="l">linje 7-12</span><pre>    private final List&lt;Genstand&gt; genstande;
+    private List&lt;Genstand&gt; valgte = new ArrayList&lt;&gt;();
+    private List&lt;Genstand&gt; bedste = new ArrayList&lt;&gt;();
+    private int nuværendeVærdi = 0;
+    private int bedsteVærdi = 0;
+    private int kald = 0;</pre><div class="ex">Genstandene, den nuværende udvælgelse (valgte), den bedste udvælgelse hidtil (bedste), værdierne for dem og en tæller for antal kald.</div><span class="l">linje 18-19</span><pre>    public void udforsk(int indeks, int ledigPlads) {
+        kald++;</pre><div class="ex">Rekursiv. indeks er den genstand, jeg tager stilling til, og ledigPlads er kilo tilbage. kald++ tæller, hvor mange muligheder jeg prøver.</div><span class="l">linje 21-26</span><pre>        if (indeks == genstande.size()) {
+            if (nuværendeVærdi &gt; bedsteVærdi) {
+                bedsteVærdi = nuværendeVærdi;
+                bedste = new ArrayList&lt;&gt;(valgte);
+            }
+            return;</pre><div class="ex">Basistilfælde: alle genstande er afgjort. Er den samlede værdi højere end den bedste hidtil, gemmer jeg en kopi af udvælgelsen.</div><span class="l">linje 29</span><pre>        Genstand genstand = genstande.get(indeks);</pre><div class="ex">Den genstand, jeg skal afgøre lige nu.</div><span class="l">linje 31-37</span><pre>        if (genstand.getKilo() &lt;= ledigPlads) {
+            valgte.add(genstand);
+            nuværendeVærdi = nuværendeVærdi + genstand.getVærdi();
+            udforsk(indeks + 1, ledigPlads - genstand.getKilo());
+            valgte.remove(valgte.size() - 1);
+            nuværendeVærdi = nuværendeVærdi - genstand.getVærdi();
+        }</pre><div class="ex">Valg 1: tag den med, hvis der er plads. VÆLG (add), UDFORSK videre med næste genstand og mindre plads, og FORTRYD (remove), så jeg kan prøve uden den. En gren, der ville blive for tung, prøves slet ikke.</div><span class="l">linje 39</span><pre>        udforsk(indeks + 1, ledigPlads);</pre><div class="ex">Valg 2: lad genstanden ligge, og prøv videre med næste genstand.</div><span class="l">linje 54-57</span><pre>    public static List&lt;Genstand&gt; grådig(List&lt;Genstand&gt; genstande, int kapacitet) {
+        List&lt;Genstand&gt; sorteret = new ArrayList&lt;&gt;(genstande);
+        sorteret.sort(Comparator.comparingDouble((Genstand g) -&gt; (double) g.getVærdi() / g.getKilo()).reversed());
+</pre><div class="ex">Den grådige løsning til sammenligning: sorter efter værdi pr. kilo, bedst først.</div><span class="l">linje 58-59</span><pre>        List&lt;Genstand&gt; valgte = new ArrayList&lt;&gt;();
+        int ledigPlads = kapacitet;</pre><div class="ex">Tom rygsæk og al kapacitet ledig.</div><span class="l">linje 60-65</span><pre>        for (Genstand genstand : sorteret) {
+            if (genstand.getKilo() &lt;= ledigPlads) {
+                valgte.add(genstand);
+                ledigPlads = ledigPlads - genstand.getKilo();
+            }
+        }</pre><div class="ex">Tag den næste, hvis den kan være i. Den kan ikke fortryde, derfor kan svaret blive dårligere. Her gav den 37 kr.</div><span class="l">linje 66</span><pre>        return valgte;</pre><div class="ex">Giv den grådige rygsæk tilbage.</div><span class="l">linje 87-91</span><pre>        genstande.add(new Genstand(&quot;Guldbarre&quot;, 6, 30));
+        genstande.add(new Genstand(&quot;Sølvskål&quot;, 5, 20));
+        genstande.add(new Genstand(&quot;Maleri&quot;, 5, 20));
+        genstande.add(new Genstand(&quot;Ur&quot;, 1, 3));
+        genstande.add(new Genstand(&quot;Bog&quot;, 2, 4));</pre><div class="ex">Mine fem genstande: Guldbarre 6 kg 30 kr, Sølvskål 5 kg 20 kr, Maleri 5 kg 20 kr, Ur 1 kg 3 kr, Bog 2 kg 4 kr.</div><span class="l">linje 93</span><pre>        int kapacitet = 10;</pre><div class="ex">Rygsækken kan bære 10 kg. Backtracking finder Sølvskål og Maleri: 40 kr. Grådig tog Guldbarre, Ur og Bog: 37 kr.</div><h3>backtracking/src/Labyrint.java<br><small>Labyrint med backtracking</small></h3><span class="l">linje 3</span><pre>    static final int N = 6;</pre><div class="ex">Labyrinten er 6 gange 6 felter.</div><span class="l">linje 5-12</span><pre>    static int[][] labyrint = {
+            {1, 0, 1, 1, 1, 0},
+            {1, 1, 1, 0, 1, 0},
+            {0, 0, 1, 0, 1, 1},
+            {0, 1, 1, 1, 0, 1},
+            {0, 1, 0, 0, 0, 1},
+            {0, 1, 1, 1, 1, 1}
+    };</pre><div class="ex">Selve labyrinten. 1 er et frit felt, 0 er en mur.</div><span class="l">linje 15-17</span><pre>    static int dybde = 0;
+    static int kald = 0;
+    static int blindgyder = 0;</pre><div class="ex">dybde bruges kun til at skubbe udskriften ind. kald tæller kald af findVej, og blindgyder tæller, hvor mange gange jeg måtte fortryde.</div><span class="l">linje 19-20</span><pre>    static boolean findVej(int række, int kolonne, String retning) {
+        kald++;</pre><div class="ex">Rekursiv. Returnerer true, hvis der findes en vej herfra til målet.</div><span class="l">linje 22-24</span><pre>        if (række &lt; 0 || række &gt;= N || kolonne &lt; 0 || kolonne &gt;= N) {
+            return false;
+        }</pre><div class="ex">1. Uden for kortet? Stop. Det tjekkes først, ellers får jeg en fejl, når jeg kigger efter en mur uden for kortet.</div><span class="l">linje 25-27</span><pre>        if (labyrint[række][kolonne] == 0) {
+            return false;
+        }</pre><div class="ex">2. En mur? Stop.</div><span class="l">linje 28-30</span><pre>        if (sti[række][kolonne] == 1) {
+            return false;
+        }</pre><div class="ex">3. Har jeg allerede været her på min vej? Stop, ellers går jeg i ring.</div><span class="l">linje 32-33</span><pre>        String indrykning = &quot;  &quot;.repeat(dybde);
+        System.out.println(indrykning + retning + &quot; til (&quot; + række + &quot;,&quot; + kolonne + &quot;)&quot;);</pre><div class="ex">Udskriver, hvor jeg er.</div><span class="l">linje 34</span><pre>        sti[række][kolonne] = 1;</pre><div class="ex">VÆLG: mærk feltet som en del af vejen.</div><span class="l">linje 36-39</span><pre>        if (række == N - 1 &amp;&amp; kolonne == N - 1) {
+            System.out.println(indrykning + &quot;målet er nået&quot;);
+            return true;
+        }</pre><div class="ex">Basistilfælde: målet (nederste højre hjørne) er nået, og jeg giver true tilbage.</div><span class="l">linje 41-42</span><pre>        dybde++;
+        boolean fundet = false;</pre><div class="ex">Gør klar til at prøve retningerne.</div><span class="l">linje 43-51</span><pre>        if (findVej(række + 1, kolonne, &quot;ned&quot;)) {
+            fundet = true;
+        } else if (findVej(række, kolonne + 1, &quot;højre&quot;)) {
+            fundet = true;
+        } else if (findVej(række - 1, kolonne, &quot;op&quot;)) {
+            fundet = true;
+        } else if (findVej(række, kolonne - 1, &quot;venstre&quot;)) {
+            fundet = true;
+        }</pre><div class="ex">UDFORSK: prøv ned, så højre, så op, så venstre. Den første, der lykkes, vinder, og så prøver jeg ikke flere.</div><span class="l">linje 52</span><pre>        dybde--;</pre><div class="ex">Tilbage et niveau.</div><span class="l">linje 54-56</span><pre>        if (fundet) {
+            return true;
+        }</pre><div class="ex">Fandt jeg vejen, giver jeg true videre op.</div><span class="l">linje 58-61</span><pre>        blindgyder++;
+        System.out.println(indrykning + &quot;blindgyde ved (&quot; + række + &quot;,&quot; + kolonne + &quot;), fortryder&quot;);
+        sti[række][kolonne] = 0;
+        return false;</pre><div class="ex">Ingen retning virkede, så det er en blindgyde. FORTRYD: fjern mærket (sti = 0), og gå ét skridt tilbage med false.</div><h3>floyd/src/Floyd.java<br><small>Floyd: cycle detection i en hægtet liste</small></h3><span class="l">linje 10-13</span><pre>    public static Rum findMøde(Rum head) {
+        Rum langsom = head;
+        Rum hurtig = head;
+        int iteration = 0;</pre><div class="ex">Fase 1: er der en ring? Både langsom (skildpadden) og hurtig (haren) starter i første rum.</div><span class="l">linje 18-26</span><pre>        while (hurtig != null &amp;&amp; hurtig.getNæste() != null) {
+            langsom = langsom.getNæste();
+            hurtig = hurtig.getNæste().getNæste();
+            iteration++;
+            System.out.printf(&quot;%-10s %-8s %-8s%n&quot;, iteration, navn(langsom), navn(hurtig));
+            if (langsom == hurtig) {
+                return langsom;
+            }
+        }</pre><div class="ex">Haren tager to skridt, så både hurtig og hurtig.getNæste() må ikke være null, ellers får jeg en NullPointerException. Skildpadden tager ét skridt, haren to. Jeg sammenligner EFTER flytningen (de starter i samme rum) og med == (samme rum, ikke samme navn). Mødes de, er der en ring.</div><span class="l">linje 27</span><pre>        return null;</pre><div class="ex">Haren nåede enden af listen, så der er ingen ring.</div><span class="l">linje 30-32</span><pre>    public static Rum findRingensStart(Rum head, Rum møde) {
+        Rum fraStart = head;
+        Rum fraMøde = møde;</pre><div class="ex">Fase 2: find ringens første rum. Den ene starter forfra, den anden bliver ved mødestedet.</div><span class="l">linje 38-43</span><pre>        while (fraStart != fraMøde) {
+            fraStart = fraStart.getNæste();
+            fraMøde = fraMøde.getNæste();
+            trin++;
+            System.out.printf(&quot;%-10s %-12s %-12s%n&quot;, trin, navn(fraStart), navn(fraMøde));
+        }</pre><div class="ex">Begge går ét skridt ad gangen. Der, hvor de mødes, begynder ringen.</div><span class="l">linje 44</span><pre>        return fraStart;</pre><div class="ex">Ringens første rum.</div><span class="l">linje 47-55</span><pre>    public static int ringensLængde(Rum ringensStart) {
+        int længde = 1;
+        Rum aktuel = ringensStart.getNæste();
+        while (aktuel != ringensStart) {
+            længde++;
+            aktuel = aktuel.getNæste();
+        }
+        return længde;
+    }</pre><div class="ex">Ringens længde: gå rundt én gang og tæl skridtene.</div><span class="l">linje 57-65</span><pre>    public static int halensLængde(Rum head, Rum ringensStart) {
+        int længde = 0;
+        Rum aktuel = head;
+        while (aktuel != ringensStart) {
+            længde++;
+            aktuel = aktuel.getNæste();
+        }
+        return længde;
+    }</pre><div class="ex">Halen er rummene før ringen. Gå fra start, til jeg når ringens start, og tæl.</div><span class="l">linje 94</span><pre>        e.setNæste(c);</pre><div class="ex">I testen peger E tilbage på C. Det laver ringen C, D, E og tilbage til C. Resultat: de mødes i D efter 3 iterationer, ringen starter i C, ringens længde er 3, og halen er 2.</div><span class="l">linje 99</span><pre>        e.setNæste(f);</pre><div class="ex">Nu peger E på F, og F peger på ingenting: ingen ring.</div><h3>floyd/src/Logbog.java<br><small>Alternativet: HashSet (en logbog over besøgte rum)</small></h3><span class="l">linje 10-11</span><pre>    public static boolean harRing(Rum head, Set&lt;Rum&gt; besøgte) {
+        Rum aktuel = head;</pre><div class="ex">Den får en liste (HashSet) over de rum, jeg har besøgt. aktuel er det rum, jeg står i.</div><span class="l">linje 12-17</span><pre>        while (aktuel != null) {
+            if (!besøgte.add(aktuel)) {
+                return true;
+            }
+            aktuel = aktuel.getNæste();
+        }</pre><div class="ex">add() giver false, hvis rummet allerede er i sættet, og så har jeg været her før: der er en ring. Ellers går jeg til næste rum.</div><span class="l">linje 18</span><pre>        return false;</pre><div class="ex">Jeg nåede enden uden at møde et rum igen, så der er ingen ring. Tid O(n), men plads O(n), fordi jeg gemmer alle rum.</div></body></html>

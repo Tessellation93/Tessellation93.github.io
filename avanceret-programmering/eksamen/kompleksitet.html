@@ -1,0 +1,79 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><title>Kompleksitet og datastrukturer</title><style>body{font-family:Georgia,serif;max-width:900px;margin:30px auto;padding:0 16px;background:#fffdf5;color:#222;font-size:19px;line-height:1.5}
+h1{font-size:30px}h2{margin-top:40px;border-bottom:2px solid #333}pre{background:#f1ede0;padding:10px;font-size:15px;overflow:auto;border-left:5px solid #c9b458;margin:4px 0}
+.ex{margin:2px 0 22px 0;padding-left:10px}.l{font-size:14px;color:#777}nav a{margin-right:14px}.tal{background:#e9f4e4;padding:12px;border-radius:8px}</style><body><nav><a href="index.html">Overblik</a><a href="grafer.html">Grafer og korteste vej</a><a href="kompleksitet.html">Kompleksitet og datastrukturer</a><a href="sortering.html">Sortering</a><a href="backtracking.html">Backtracking og Cycle Detection</a><a href="kryptering.html">Kryptering (RSA)</a></nav><h1>📦 Kompleksitet og datastrukturer</h1><p>Type: Kompleksitet og valg af datastruktur</p><h2>De fem spørgsmål</h2><p><b>Hvad er det?</b><br>Big-O beskriver, hvordan antal skridt vokser, når datamængden n vokser. Man ser på worst case, smider konstanter væk og beholder kun det største led. O(1) betyder samme antal skridt, uanset hvor stor n er.</p><p><b>Hvad bruges det til?</b><br>At vurdere performance og vælge den rigtige datastruktur.</p><p><b>Hvad har jeg brugt det til?</b><br>Jeg har målt med System.nanoTime() og sammenlignet fire ting: ArrayList mod LinkedList, contains i ArrayList mod HashSet, TreeSet mod HashSet med mit Student-objekt, og PriorityQueue mod ArrayDeque.</p><p><b>Hvorfor valgte jeg det?</b><br>For at se forskellen i virkeligheden og ikke kun i teorien. Hver måling er kørt fem gange, og første kørsel er opvarmning.</p><p><b>Hvad kunne jeg ellers have gjort?</b><br>Regnet kompleksiteten ud på papir uden at måle, eller brugt et rigtigt benchmark-værktøj (JMH), som er mere præcist.</p><p><b>Det, der overraskede</b><br>ArrayList var hurtigere end LinkedList midt i listen, selv om begge er O(n). Et array flytter elementer med en hurtig blokkopiering, mens LinkedList skal følge 250.000 pegere. Big O siger, hvordan tiden vokser, ikke hvem der er hurtigst for en bestemt n.</p><h2>Min intro på 30 sekunder</h2><p class="tal">Jeg har målt med System.nanoTime() i stedet for kun at læse teori, og jeg har sammenlignet fire ting. ArrayList mod LinkedList: get er O(1) i ArrayList, fordi den hopper direkte, men O(n) i LinkedList, og at sætte ind forrest 10.000 gange tog ca. et halvt sekund i ArrayList, men et par millisekunder i LinkedList. Contains i ArrayList mod HashSet: ArrayList leder ét element ad gangen, O(n), HashSet går direkte til spanden med hashCode, O(1). TreeSet mod HashSet med mit Student-objekt: TreeSet er et sorteret træ og bruger kun compareTo, O(log n), HashSet bruger hashCode og equals, O(1). Og PriorityQueue mod ArrayDeque: en prioritetskø er en heap, O(log n), mens ArrayDeque er O(1), og den bruger jeg som kø i BFS og som stak i DFS. Det overraskende var, at ArrayList var hurtigere end LinkedList midt i listen, selv om begge er O(n).</p><h2>Min kode, linje for linje</h2><h3>complexity/src/ListBenchmark.java<br><small>ArrayList mod LinkedList (500.000 elementer)</small></h3><span class="l">linje 20</span><pre>    static void måleListe(String navn, List&lt;Integer&gt; liste) {</pre><div class="ex">Måler fire operationer på en liste. Den får enten en ArrayList eller en LinkedList ind, så de måles på samme måde.</div><span class="l">linje 21-23</span><pre>        for (int i = 0; i &lt; N; i++) {
+            liste.add(i);
+        }</pre><div class="ex">Fylder listen med 500.000 tal.</div><span class="l">linje 24-26</span><pre>        long start = System.nanoTime();
+        liste.get(MIDT);
+        long getTid = System.nanoTime() - start;</pre><div class="ex">Måler get(250.000), altså at hente et element midt i listen. ArrayList hopper direkte derhen, O(1). LinkedList skal følge pegere, O(n).</div><span class="l">linje 27-29</span><pre>        start = System.nanoTime();
+        liste.add(MIDT, 99);
+        long addMidtTid = System.nanoTime() - start;</pre><div class="ex">Måler at sætte ind midt i listen. Begge er O(n): ArrayList skal rykke elementer, LinkedList skal først finde stedet.</div><span class="l">linje 30-32</span><pre>        start = System.nanoTime();
+        liste.remove(MIDT);
+        long removeMidtTid = System.nanoTime() - start;</pre><div class="ex">Måler at fjerne midt i listen. Også O(n) for begge.</div><span class="l">linje 33-37</span><pre>        start = System.nanoTime();
+        for (int i = 0; i &lt; 10_000; i++) {
+            liste.add(0, 99);
+        }
+        long addForrestTid = System.nanoTime() - start;</pre><div class="ex">Sætter ind forrest 10.000 gange. ArrayList skal rykke alle elementer hver gang, O(n) pr. gang, så det tager ca. et halvt sekund. LinkedList laver bare en ny node og sætter to pegere, O(1), så det tager et par millisekunder.</div><h3>complexity/src/SearchBenchmark.java<br><small>contains i ArrayList mod HashSet</small></h3><span class="l">linje 14-17</span><pre>        for (int i = 0; i &lt; N; i++) {
+            liste.add(i);
+            mængde.add(i);
+        }</pre><div class="ex">Fylder både en liste og et HashSet med de samme 500.000 tal.</div><span class="l">linje 35-40</span><pre>    static void mål(String navn, java.util.Collection&lt;Integer&gt; samling, int søgeværdi) {
+        long start = System.nanoTime();
+        boolean fundet = samling.contains(søgeværdi);
+        long tid = System.nanoTime() - start;
+        System.out.printf(&quot;%s | contains(%d) = %-5b | %,12d ns%n&quot;, navn, søgeværdi, fundet, tid);
+    }</pre><div class="ex">Måler ét contains-kald. Jeg prøver et tal forrest, et tal bagerst og et tal, der ikke findes. ArrayList leder ét ad gangen (O(n) bagerst og når det ikke findes). HashSet bruger hashCode og går direkte til spanden (O(1)).</div><h3>complexity/src/Student.java<br><small>Student: equals, hashCode og compareTo</small></h3><span class="l">linje 5-6</span><pre>    private final int id;
+    private final String navn;</pre><div class="ex">Student har et id og et navn. Id er final og ændrer sig aldrig.</div><span class="l">linje 21-24</span><pre>    @Override
+    public int compareTo(Student andre) {
+        return Integer.compare(this.id, andre.id);
+    }</pre><div class="ex">compareTo bruges af TreeSet. Den sammenligner kun id. 0 betyder, at de er det samme objekt.</div><span class="l">linje 26-32</span><pre>    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Student student = (Student) o;
+        return id == student.id;
+    }</pre><div class="ex">equals bruges af HashSet til at se, om objektet allerede ligger i spanden. Den ser kun på id.</div><span class="l">linje 34-37</span><pre>    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }</pre><div class="ex">hashCode bruges af HashSet til at finde den rigtige spand. Den er lavet af id, så den passer sammen med equals. Er a.equals(b), skal hashCode være ens.</div><h3>complexity/src/SetBenchmark.java<br><small>TreeSet mod HashSet med Student</small></h3><span class="l">linje 31-35</span><pre>        long start = System.nanoTime();
+        for (Student s : data) {
+            mængde.add(s);
+        }
+        long addTid = System.nanoTime() - start;</pre><div class="ex">Måler add af 200.000 studerende. TreeSet: O(log n) pr. add, fordi det er et sorteret træ. HashSet: O(1) i gennemsnit.</div><span class="l">linje 37-42</span><pre>        start = System.nanoTime();
+        int fundet = 0;
+        for (Student s : data) {
+            if (mængde.contains(s)) fundet++;
+        }
+        long findTid = System.nanoTime() - start;</pre><div class="ex">Måler contains, altså at finde dem igen.</div><span class="l">linje 44-48</span><pre>        start = System.nanoTime();
+        for (Student s : data) {
+            mængde.remove(s);
+        }
+        long removeTid = System.nanoTime() - start;</pre><div class="ex">Måler remove.</div><span class="l">linje 56-57</span><pre>        Student a = new Student(1, &quot;Anna&quot;);
+        Student b = new Student(1, &quot;Anna igen&quot;);</pre><div class="ex">Demo: to forskellige objekter med samme id.</div><span class="l">linje 59-61</span><pre>        Set&lt;Student&gt; hash = new HashSet&lt;&gt;();
+        hash.add(a);
+        hash.add(b);</pre><div class="ex">Jeg lægger begge i et HashSet. Det bruger hashCode og equals, ser dem som ens, og størrelsen bliver 1.</div><span class="l">linje 63-65</span><pre>        Set&lt;Student&gt; træ = new TreeSet&lt;&gt;();
+        træ.add(a);
+        træ.add(b);</pre><div class="ex">Jeg lægger begge i et TreeSet. Det bruger kun compareTo, ser dem som ens, og størrelsen bliver også 1.</div><h3>complexity/src/QueueBenchmark.java<br><small>PriorityQueue mod ArrayDeque (1.000.000 elementer)</small></h3><span class="l">linje 24-31</span><pre>            PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+            long start = System.nanoTime();
+            for (int x : tal) pq.offer(x);
+            long ind = System.nanoTime() - start;
+            start = System.nanoTime();
+            while (!pq.isEmpty()) pq.poll();
+            long ud = System.nanoTime() - start;
+            System.out.printf(&quot;PriorityQueue    | indsæt: %,14d ns | tag ud: %,14d ns%n&quot;, ind, ud);</pre><div class="ex">PriorityQueue: sætter en million tal ind og tager dem ud. Det er en heap, så begge dele er O(log n). Det mindste kommer altid først ud.</div><span class="l">linje 33-40</span><pre>            ArrayDeque&lt;Integer&gt; kø = new ArrayDeque&lt;&gt;();
+            start = System.nanoTime();
+            for (int x : tal) kø.offer(x);
+            ind = System.nanoTime() - start;
+            start = System.nanoTime();
+            while (!kø.isEmpty()) kø.poll();
+            ud = System.nanoTime() - start;
+            System.out.printf(&quot;ArrayDeque (kø)  | indsæt: %,14d ns | tag ud: %,14d ns%n&quot;, ind, ud);</pre><div class="ex">ArrayDeque brugt som kø (først ind, først ud). Indsæt og udtag er O(1).</div><span class="l">linje 42-49</span><pre>            ArrayDeque&lt;Integer&gt; stak = new ArrayDeque&lt;&gt;();
+            start = System.nanoTime();
+            for (int x : tal) stak.push(x);
+            ind = System.nanoTime() - start;
+            start = System.nanoTime();
+            while (!stak.isEmpty()) stak.pop();
+            ud = System.nanoTime() - start;
+            System.out.printf(&quot;ArrayDeque (stak)| indsæt: %,14d ns | tag ud: %,14d ns%n&quot;, ind, ud);</pre><div class="ex">ArrayDeque brugt som stak (sidst ind, først ud) med push og pop. Også O(1).</div><span class="l">linje 53</span><pre>    static void demoRækkefølge() {</pre><div class="ex">Demo: samme tal i samme rækkefølge, men tre forskellige svar.</div><span class="l">linje 54</span><pre>        int[] input = {5, 1, 4, 2, 3};</pre><div class="ex">Tallene sættes ind i rækkefølgen 5, 1, 4, 2, 3.</div><span class="l">linje 59-63</span><pre>        for (int x : input) {
+            pq.offer(x);
+            kø.offer(x);
+            stak.push(x);
+        }</pre><div class="ex">Samme tal ind i alle tre. Ud kommer: PriorityQueue 1 2 3 4 5 (mindste først), kø 5 1 4 2 3 (ældste først), stak 3 2 4 1 5 (nyeste først).</div></body></html>
